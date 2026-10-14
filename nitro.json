@@ -1,0 +1,23 @@
+{
+  "cxxNamespace": ["nitrovisioncameraanvil"],
+  "ios": {
+    "iosModuleName": "NitroVisionCameraAnvil"
+  },
+  "android": {
+    "androidNamespace": ["nitrovisioncameraanvil"],
+    "androidCxxLibName": "nitrovisioncameraanvil"
+  },
+  "autolinking": {
+    "NitroVisionCameraAnvil": {
+      "ios": {
+        "language": "swift",
+        "implementationClassName": "NitroVisionCameraAnvil"
+      },
+      "android": {
+        "language": "kotlin",
+        "implementationClassName": "NitroVisionCameraAnvil"
+      }
+    }
+  },
+  "ignorePaths": ["node_modules"]
+}
