@@ -1,6 +1,6 @@
 {
   "name": "react-native-nitro-vision-camera-anvil",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "TBD",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
