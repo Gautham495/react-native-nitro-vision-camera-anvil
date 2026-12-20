@@ -1,7 +1,7 @@
 {
   "name": "react-native-nitro-vision-camera-anvil",
   "version": "1.0.0",
-  "description": "TBD",
+  "description": "Gapless HLS video recording with crash recovery and upload tracking for react-native-vision-camera. Video sibling of react-native-nitro-audio-anvil.",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
   "exports": {
@@ -88,6 +88,7 @@
     "react-native": "0.86.2",
     "react-native-builder-bob": "^0.43.2",
     "react-native-nitro-modules": "^0.37.1",
+    "react-native-vision-camera": "5.2.5",
     "react-native-web": "~0.21.2",
     "release-it": "^21.0.1",
     "turbo": "^2.10.8",
@@ -96,7 +97,7 @@
   "peerDependencies": {
     "react": "*",
     "react-native": "*",
-    "react-native-nitro-modules": "^0.37.1"
+    "react-native-vision-camera": ">=5.2.1"
   },
   "workspaces": [
     "example"
