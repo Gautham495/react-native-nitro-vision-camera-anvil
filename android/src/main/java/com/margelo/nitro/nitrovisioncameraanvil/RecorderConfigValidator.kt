@@ -1,4 +1,4 @@
-package com.margelo.nitro.visioncameraanvil
+package com.margelo.nitro.nitrovisioncameraanvil
 
 internal object RecorderConfigValidator {
   fun validate(config: RecorderConfig) {

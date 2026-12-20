@@ -40,8 +40,8 @@ final class HybridVisionCameraAnvilRecorder: HybridVisionCameraAnvilRecorderSpec
   private let folder: URL
   private let manifestURL: URL
   private let segmentSeconds: Int
-  private let queue = DispatchQueue(label: "com.margelo.nitro.visioncameraanvil.recorder.state")
-  private let ioQueue = DispatchQueue(label: "com.margelo.nitro.visioncameraanvil.recorder.io")
+  private let queue = DispatchQueue(label: "com.margelo.nitro.nitrovisioncameraanvil.recorder.state")
+  private let ioQueue = DispatchQueue(label: "com.margelo.nitro.nitrovisioncameraanvil.recorder.io")
 
   // Owned by `queue`.
   private var run: Run?

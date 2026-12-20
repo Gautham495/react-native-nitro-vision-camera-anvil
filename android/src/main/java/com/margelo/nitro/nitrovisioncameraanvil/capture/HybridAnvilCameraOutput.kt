@@ -1,4 +1,4 @@
-package com.margelo.nitro.visioncameraanvil.capture
+package com.margelo.nitro.nitrovisioncameraanvil.capture
 
 import android.annotation.SuppressLint
 import android.media.AudioFormat
@@ -18,16 +18,15 @@ import com.margelo.nitro.camera.MirrorMode
 import com.margelo.nitro.camera.extensions.converters.toSize
 import com.margelo.nitro.camera.extensions.surfaceRotation
 import com.margelo.nitro.camera.public.NativeCameraOutput
-import com.margelo.nitro.visioncameraanvil.AnvilOutputOptions
-import com.margelo.nitro.visioncameraanvil.AnvilVideoCodec
-import com.margelo.nitro.visioncameraanvil.RecorderErrorCode
-import com.margelo.nitro.visioncameraanvil.VisionCameraAnvilException
+import com.margelo.nitro.nitrovisioncameraanvil.AnvilOutputOptions
+import com.margelo.nitro.nitrovisioncameraanvil.AnvilVideoCodec
+import com.margelo.nitro.nitrovisioncameraanvil.RecorderErrorCode
+import com.margelo.nitro.nitrovisioncameraanvil.VisionCameraAnvilException
 import io.github.thibaultbee.streampack.core.elements.encoders.AudioCodecConfig
 import io.github.thibaultbee.streampack.core.elements.encoders.VideoCodecConfig
 import io.github.thibaultbee.streampack.core.elements.sources.audio.audiorecord.MicrophoneSourceFactory
 import io.github.thibaultbee.streampack.core.pipelines.StreamerPipeline
 import io.github.thibaultbee.streampack.core.pipelines.outputs.encoding.IConfigurableAudioVideoEncodingPipelineOutput
-import io.github.thibaultbee.streampack.core.utils.InternalStreamPackApi
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -48,7 +47,6 @@ import kotlinx.coroutines.sync.withLock
  */
 @Keep
 @DoNotStrip
-@OptIn(InternalStreamPackApi::class)
 class HybridAnvilCameraOutput(options: AnvilOutputOptions) :
   HybridCameraOutputSpec(),
   NativeCameraOutput,

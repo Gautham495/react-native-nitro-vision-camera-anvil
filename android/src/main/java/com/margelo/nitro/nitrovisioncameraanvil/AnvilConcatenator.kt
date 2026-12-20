@@ -1,4 +1,4 @@
-package com.margelo.nitro.visioncameraanvil
+package com.margelo.nitro.nitrovisioncameraanvil
 
 import android.media.MediaCodec
 import android.media.MediaExtractor

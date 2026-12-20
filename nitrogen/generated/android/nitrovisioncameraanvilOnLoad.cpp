@@ -15,6 +15,7 @@
 #include <fbjni/fbjni.h>
 #include <NitroModules/HybridObjectRegistry.hpp>
 
+#include "JHybridVisionCameraAnvilFactorySpec.hpp"
 #include "JHybridVisionCameraAnvilRecorderSpec.hpp"
 #include "JFunc_void.hpp"
 #include "JFunc_void_VisionCameraAnvilInterruptionEvent.hpp"
@@ -22,7 +23,6 @@
 #include "JFunc_void_RecordingSegment.hpp"
 #include "JFunc_void_std__string.hpp"
 #include "JFunc_void_RecorderError.hpp"
-#include "JHybridNitroVisionCameraAnvilSpec.hpp"
 #include <NitroModules/DefaultConstructableObject.hpp>
 
 namespace margelo::nitro::nitrovisioncameraanvil {
@@ -33,12 +33,12 @@ int initialize(JavaVM* vm) {
   });
 }
 
-struct JHybridNitroVisionCameraAnvilSpecImpl: public jni::JavaClass<JHybridNitroVisionCameraAnvilSpecImpl, JHybridNitroVisionCameraAnvilSpec::JavaPart> {
-  static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/nitrovisioncameraanvil/NitroVisionCameraAnvil;";
-  static std::shared_ptr<JHybridNitroVisionCameraAnvilSpec> create() {
-    static const auto constructorFn = javaClassStatic()->getConstructor<JHybridNitroVisionCameraAnvilSpecImpl::javaobject()>();
-    jni::local_ref<JHybridNitroVisionCameraAnvilSpec::JavaPart> javaPart = javaClassStatic()->newObject(constructorFn);
-    return javaPart->getJHybridNitroVisionCameraAnvilSpec();
+struct JHybridVisionCameraAnvilFactorySpecImpl: public jni::JavaClass<JHybridVisionCameraAnvilFactorySpecImpl, JHybridVisionCameraAnvilFactorySpec::JavaPart> {
+  static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/nitrovisioncameraanvil/HybridVisionCameraAnvilFactory;";
+  static std::shared_ptr<JHybridVisionCameraAnvilFactorySpec> create() {
+    static const auto constructorFn = javaClassStatic()->getConstructor<JHybridVisionCameraAnvilFactorySpecImpl::javaobject()>();
+    jni::local_ref<JHybridVisionCameraAnvilFactorySpec::JavaPart> javaPart = javaClassStatic()->newObject(constructorFn);
+    return javaPart->getJHybridVisionCameraAnvilFactorySpec();
   }
 };
 
@@ -47,6 +47,7 @@ void registerAllNatives() {
   using namespace margelo::nitro::nitrovisioncameraanvil;
 
   // Register native JNI methods
+  margelo::nitro::nitrovisioncameraanvil::JHybridVisionCameraAnvilFactorySpec::CxxPart::registerNatives();
   margelo::nitro::nitrovisioncameraanvil::JHybridVisionCameraAnvilRecorderSpec::CxxPart::registerNatives();
   margelo::nitro::nitrovisioncameraanvil::JFunc_void_cxx::registerNatives();
   margelo::nitro::nitrovisioncameraanvil::JFunc_void_VisionCameraAnvilInterruptionEvent_cxx::registerNatives();
@@ -57,9 +58,9 @@ void registerAllNatives() {
 
   // Register Nitro Hybrid Objects
   HybridObjectRegistry::registerHybridObjectConstructor(
-    "NitroVisionCameraAnvil",
+    "VisionCameraAnvilFactory",
     []() -> std::shared_ptr<HybridObject> {
-      return JHybridNitroVisionCameraAnvilSpecImpl::create();
+      return JHybridVisionCameraAnvilFactorySpecImpl::create();
     }
   );
 }

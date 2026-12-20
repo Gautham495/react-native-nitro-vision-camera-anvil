@@ -10,7 +10,7 @@ import Foundation
 final class AnvilAudioCapture: NSObject, AVCaptureAudioDataOutputSampleBufferDelegate {
   let session = AVCaptureSession()
   let output = AVCaptureAudioDataOutput()
-  private let queue = DispatchQueue(label: "com.margelo.nitro.visioncameraanvil.audio", qos: .userInitiated)
+  private let queue = DispatchQueue(label: "com.margelo.nitro.nitrovisioncameraanvil.audio", qos: .userInitiated)
   private var isRunning = false
 
   /// Called on the audio queue with the buffer as the microphone delivered it.

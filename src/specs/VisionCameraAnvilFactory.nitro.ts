@@ -21,11 +21,18 @@ import type { PendingUpload } from '../types/PendingUpload';
  * `#EXT-X-MAP`, Android writes MPEG-TS segments. Upload the folder as it is and any
  * HLS player can play it.
  */
-export interface VisionCameraAnvilFactory
-  extends HybridObject<{
-    ios: 'swift';
-    android: 'kotlin';
-  }> {
+export interface VisionCameraAnvilFactory extends HybridObject<{
+  ios: 'swift';
+  android: 'kotlin';
+}> {
+  /**
+   * An absolute path to a folder that survives app restarts and that the system does not
+   * clean: `Documents/anvil-recordings` on iOS, `files/anvil-recordings` in the app's
+   * private storage on Android. Use it as `outputDirectory` when you have no folder of
+   * your own. The folder is created when the first recording starts.
+   */
+  readonly defaultOutputDirectory: string;
+
   /**
    * Creates the camera output Anvil records from. Pass it to Vision Camera:
    * `<Camera outputs={[output]} />`. Use it instead of `useVideoOutput(...)`, not next

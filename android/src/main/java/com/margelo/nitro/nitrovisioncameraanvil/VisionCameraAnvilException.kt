@@ -1,4 +1,4 @@
-package com.margelo.nitro.visioncameraanvil
+package com.margelo.nitro.nitrovisioncameraanvil
 
 /** Error thrown by this library. `code` matches `RecorderErrorCode` in TypeScript. */
 class VisionCameraAnvilException(

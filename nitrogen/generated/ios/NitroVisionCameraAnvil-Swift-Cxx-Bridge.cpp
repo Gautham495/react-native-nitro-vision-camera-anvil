@@ -8,17 +8,45 @@
 #include "NitroVisionCameraAnvil-Swift-Cxx-Bridge.hpp"
 
 // Include C++ implementation defined types
+#include "HybridVisionCameraAnvilFactorySpecSwift.hpp"
 #include "HybridVisionCameraAnvilRecorderSpecSwift.hpp"
 #include "NitroVisionCameraAnvil-Swift-Cxx-Umbrella.hpp"
 #include <NitroModules/NitroDefines.hpp>
+#include <VisionCamera/VisionCamera-Swift-Cxx-Bridge.hpp>
 
 namespace margelo::nitro::nitrovisioncameraanvil::bridge::swift {
 
-  // pragma MARK: std::function<void()>
-  Func_void create_Func_void(void* NON_NULL swiftClosureWrapper) noexcept {
-    auto swiftClosure = NitroVisionCameraAnvil::Func_void::fromUnsafe(swiftClosureWrapper);
-    return [swiftClosure = std::move(swiftClosure)]() mutable -> void {
-      swiftClosure.call();
+  // pragma MARK: std::shared_ptr<margelo::nitro::camera::HybridCameraOutputSpec>
+  std::shared_ptr<margelo::nitro::camera::HybridCameraOutputSpec> create_std__shared_ptr_margelo__nitro__camera__HybridCameraOutputSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
+    // Implemented in VisionCamera
+    return margelo::nitro::camera::bridge::swift::create_std__shared_ptr_HybridCameraOutputSpec_(swiftUnsafePointer);
+  }
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__camera__HybridCameraOutputSpec_(std__shared_ptr_margelo__nitro__camera__HybridCameraOutputSpec_ cppType) {
+    // Implemented in VisionCamera
+    return margelo::nitro::camera::bridge::swift::get_std__shared_ptr_HybridCameraOutputSpec_(cppType);
+  }
+  
+  // pragma MARK: std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>
+  std::shared_ptr<HybridVisionCameraAnvilRecorderSpec> create_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
+    NitroVisionCameraAnvil::HybridVisionCameraAnvilRecorderSpec_cxx swiftPart = NitroVisionCameraAnvil::HybridVisionCameraAnvilRecorderSpec_cxx::fromUnsafe(swiftUnsafePointer);
+    return std::make_shared<margelo::nitro::nitrovisioncameraanvil::HybridVisionCameraAnvilRecorderSpecSwift>(swiftPart);
+  }
+  void* NON_NULL get_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec_(std__shared_ptr_HybridVisionCameraAnvilRecorderSpec_ cppType) {
+    std::shared_ptr<margelo::nitro::nitrovisioncameraanvil::HybridVisionCameraAnvilRecorderSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::nitrovisioncameraanvil::HybridVisionCameraAnvilRecorderSpecSwift>(cppType);
+    #ifdef NITRO_DEBUG
+    if (swiftWrapper == nullptr) [[unlikely]] {
+      throw std::runtime_error("Class \"HybridVisionCameraAnvilRecorderSpec\" is not implemented in Swift!");
+    }
+    #endif
+    NitroVisionCameraAnvil::HybridVisionCameraAnvilRecorderSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
+    return swiftPart.toUnsafe();
+  }
+  
+  // pragma MARK: std::function<void(const std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>& /* result */)>
+  Func_void_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec_ create_Func_void_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec_(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = NitroVisionCameraAnvil::Func_void_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec_::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>& result) mutable -> void {
+      swiftClosure.call(result);
     };
   }
   
@@ -28,6 +56,70 @@ namespace margelo::nitro::nitrovisioncameraanvil::bridge::swift {
     return [swiftClosure = std::move(swiftClosure)](const std::exception_ptr& error) mutable -> void {
       swiftClosure.call(error);
     };
+  }
+  
+  // pragma MARK: std::function<void(VisionCameraAnvilPermissionStatus /* result */)>
+  Func_void_VisionCameraAnvilPermissionStatus create_Func_void_VisionCameraAnvilPermissionStatus(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = NitroVisionCameraAnvil::Func_void_VisionCameraAnvilPermissionStatus::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](VisionCameraAnvilPermissionStatus result) mutable -> void {
+      swiftClosure.call(static_cast<int>(result));
+    };
+  }
+  
+  // pragma MARK: std::function<void(const std::vector<RecoveredRecording>& /* result */)>
+  Func_void_std__vector_RecoveredRecording_ create_Func_void_std__vector_RecoveredRecording_(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = NitroVisionCameraAnvil::Func_void_std__vector_RecoveredRecording_::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const std::vector<RecoveredRecording>& result) mutable -> void {
+      swiftClosure.call(result);
+    };
+  }
+  
+  // pragma MARK: std::function<void(const std::string& /* result */)>
+  Func_void_std__string create_Func_void_std__string(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = NitroVisionCameraAnvil::Func_void_std__string::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const std::string& result) mutable -> void {
+      swiftClosure.call(result);
+    };
+  }
+  
+  // pragma MARK: std::function<void(bool /* result */)>
+  Func_void_bool create_Func_void_bool(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = NitroVisionCameraAnvil::Func_void_bool::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](bool result) mutable -> void {
+      swiftClosure.call(result);
+    };
+  }
+  
+  // pragma MARK: std::function<void(const std::vector<PendingUpload>& /* result */)>
+  Func_void_std__vector_PendingUpload_ create_Func_void_std__vector_PendingUpload_(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = NitroVisionCameraAnvil::Func_void_std__vector_PendingUpload_::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)](const std::vector<PendingUpload>& result) mutable -> void {
+      swiftClosure.call(result);
+    };
+  }
+  
+  // pragma MARK: std::function<void()>
+  Func_void create_Func_void(void* NON_NULL swiftClosureWrapper) noexcept {
+    auto swiftClosure = NitroVisionCameraAnvil::Func_void::fromUnsafe(swiftClosureWrapper);
+    return [swiftClosure = std::move(swiftClosure)]() mutable -> void {
+      swiftClosure.call();
+    };
+  }
+  
+  // pragma MARK: std::shared_ptr<HybridVisionCameraAnvilFactorySpec>
+  std::shared_ptr<HybridVisionCameraAnvilFactorySpec> create_std__shared_ptr_HybridVisionCameraAnvilFactorySpec_(void* NON_NULL swiftUnsafePointer) noexcept {
+    NitroVisionCameraAnvil::HybridVisionCameraAnvilFactorySpec_cxx swiftPart = NitroVisionCameraAnvil::HybridVisionCameraAnvilFactorySpec_cxx::fromUnsafe(swiftUnsafePointer);
+    return std::make_shared<margelo::nitro::nitrovisioncameraanvil::HybridVisionCameraAnvilFactorySpecSwift>(swiftPart);
+  }
+  void* NON_NULL get_std__shared_ptr_HybridVisionCameraAnvilFactorySpec_(std__shared_ptr_HybridVisionCameraAnvilFactorySpec_ cppType) {
+    std::shared_ptr<margelo::nitro::nitrovisioncameraanvil::HybridVisionCameraAnvilFactorySpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::nitrovisioncameraanvil::HybridVisionCameraAnvilFactorySpecSwift>(cppType);
+    #ifdef NITRO_DEBUG
+    if (swiftWrapper == nullptr) [[unlikely]] {
+      throw std::runtime_error("Class \"HybridVisionCameraAnvilFactorySpec\" is not implemented in Swift!");
+    }
+    #endif
+    NitroVisionCameraAnvil::HybridVisionCameraAnvilFactorySpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
+    return swiftPart.toUnsafe();
   }
   
   // pragma MARK: std::function<void(const std::vector<RecordingSegment>& /* result */)>
@@ -62,36 +154,12 @@ namespace margelo::nitro::nitrovisioncameraanvil::bridge::swift {
     };
   }
   
-  // pragma MARK: std::function<void(const std::string& /* manifestPath */)>
-  Func_void_std__string create_Func_void_std__string(void* NON_NULL swiftClosureWrapper) noexcept {
-    auto swiftClosure = NitroVisionCameraAnvil::Func_void_std__string::fromUnsafe(swiftClosureWrapper);
-    return [swiftClosure = std::move(swiftClosure)](const std::string& manifestPath) mutable -> void {
-      swiftClosure.call(manifestPath);
-    };
-  }
-  
   // pragma MARK: std::function<void(const RecorderError& /* error */)>
   Func_void_RecorderError create_Func_void_RecorderError(void* NON_NULL swiftClosureWrapper) noexcept {
     auto swiftClosure = NitroVisionCameraAnvil::Func_void_RecorderError::fromUnsafe(swiftClosureWrapper);
     return [swiftClosure = std::move(swiftClosure)](const RecorderError& error) mutable -> void {
       swiftClosure.call(error);
     };
-  }
-  
-  // pragma MARK: std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>
-  std::shared_ptr<HybridVisionCameraAnvilRecorderSpec> create_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
-    NitroVisionCameraAnvil::HybridVisionCameraAnvilRecorderSpec_cxx swiftPart = NitroVisionCameraAnvil::HybridVisionCameraAnvilRecorderSpec_cxx::fromUnsafe(swiftUnsafePointer);
-    return std::make_shared<margelo::nitro::nitrovisioncameraanvil::HybridVisionCameraAnvilRecorderSpecSwift>(swiftPart);
-  }
-  void* NON_NULL get_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec_(std__shared_ptr_HybridVisionCameraAnvilRecorderSpec_ cppType) {
-    std::shared_ptr<margelo::nitro::nitrovisioncameraanvil::HybridVisionCameraAnvilRecorderSpecSwift> swiftWrapper = std::dynamic_pointer_cast<margelo::nitro::nitrovisioncameraanvil::HybridVisionCameraAnvilRecorderSpecSwift>(cppType);
-    #ifdef NITRO_DEBUG
-    if (swiftWrapper == nullptr) [[unlikely]] {
-      throw std::runtime_error("Class \"HybridVisionCameraAnvilRecorderSpec\" is not implemented in Swift!");
-    }
-    #endif
-    NitroVisionCameraAnvil::HybridVisionCameraAnvilRecorderSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
-    return swiftPart.toUnsafe();
   }
 
 } // namespace margelo::nitro::nitrovisioncameraanvil::bridge::swift

@@ -1,4 +1,4 @@
-package com.margelo.nitro.visioncameraanvil
+package com.margelo.nitro.nitrovisioncameraanvil
 
 import android.net.Uri
 import android.os.SystemClock
@@ -8,10 +8,10 @@ import com.facebook.react.bridge.LifecycleEventListener
 import com.facebook.react.common.LifecycleState
 import com.margelo.nitro.NitroModules
 import com.margelo.nitro.core.Promise
-import com.margelo.nitro.visioncameraanvil.capture.AnvilSegmentEndpoint
-import com.margelo.nitro.visioncameraanvil.capture.HybridAnvilCameraOutput
+import com.margelo.nitro.nitrovisioncameraanvil.capture.AnvilSegmentEndpoint
+import com.margelo.nitro.nitrovisioncameraanvil.capture.HybridAnvilCameraOutput
 import io.github.thibaultbee.streampack.core.configuration.mediadescriptor.UriMediaDescriptor
-import io.github.thibaultbee.streampack.core.utils.InternalStreamPackApi
+import io.github.thibaultbee.streampack.core.interfaces.startStream
 import java.io.File
 import java.lang.ref.WeakReference
 import java.util.concurrent.ExecutorService
@@ -45,7 +45,6 @@ import kotlinx.coroutines.withTimeoutOrNull
  */
 @Keep
 @DoNotStrip
-@OptIn(InternalStreamPackApi::class)
 class HybridVisionCameraAnvilRecorder internal constructor(
   private val output: HybridAnvilCameraOutput,
   private val config: RecorderConfig,

@@ -1,4 +1,4 @@
-package com.margelo.nitro.visioncameraanvil.capture
+package com.margelo.nitro.nitrovisioncameraanvil.capture
 
 import android.content.Context
 import android.util.Size
@@ -11,7 +11,6 @@ import io.github.thibaultbee.streampack.core.elements.sources.video.IVideoSource
 import io.github.thibaultbee.streampack.core.elements.sources.video.VideoSourceConfig
 import io.github.thibaultbee.streampack.core.elements.utils.time.Timebase
 import io.github.thibaultbee.streampack.core.pipelines.IVideoDispatcherProvider
-import io.github.thibaultbee.streampack.core.utils.InternalStreamPackApi
 import java.util.concurrent.Executor
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -62,7 +61,6 @@ internal class AnvilSourceInfoProvider(
  * One source serves one request. A new request (camera switch, rebind) gets a new source,
  * because StreamPack sizes the surface once per source.
  */
-@OptIn(InternalStreamPackApi::class)
 internal class AnvilSurfaceSource(
   private val request: SurfaceRequest,
   private val targetRotationDegrees: () -> Int,
@@ -132,12 +130,11 @@ internal class AnvilSurfaceSource(
   }
 }
 
-@OptIn(InternalStreamPackApi::class)
 internal class AnvilSurfaceSourceFactory(
   private val request: SurfaceRequest,
   private val targetRotationDegrees: () -> Int,
   private val onSurfaceProvided: () -> Unit,
-) : IVideoSource.Factory {
+) : IVideoSourceInternal.Factory {
   @Volatile private var created: AnvilSurfaceSource? = null
 
   override suspend fun create(context: Context, dispatcherProvider: IVideoDispatcherProvider): IVideoSourceInternal {

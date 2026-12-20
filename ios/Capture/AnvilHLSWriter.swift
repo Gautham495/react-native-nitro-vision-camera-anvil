@@ -115,6 +115,11 @@ final class AnvilHLSWriter: NSObject, AVAssetWriterDelegate, AnvilSampleConsumer
       newWriter.movieTimeScale = timescale
     }
 
+    // Same reason as for audio below: the initializer raises instead of throwing.
+    guard newWriter.canApply(outputSettings: configuration.videoSettings, forMediaType: .video) else {
+      fail(VisionCameraAnvilError(.camera, "the encoder does not accept the video settings"))
+      return
+    }
     let video = AVAssetWriterInput(mediaType: .video, outputSettings: configuration.videoSettings)
     video.expectsMediaDataInRealTime = true
     guard newWriter.canAdd(video) else {
@@ -125,11 +130,18 @@ final class AnvilHLSWriter: NSObject, AVAssetWriterDelegate, AnvilSampleConsumer
 
     var audio: AVAssetWriterInput?
     if let audioSettings = configuration.audioSettings {
-      let input = AVAssetWriterInput(mediaType: .audio, outputSettings: audioSettings)
-      input.expectsMediaDataInRealTime = true
-      if newWriter.canAdd(input) {
-        newWriter.add(input)
-        audio = input
+      // `AVAssetWriterInput.init` raises an Objective-C exception for settings it does
+      // not accept, and Swift cannot catch that. `canApply` answers the same question
+      // without raising. When it says no, the recording continues without sound.
+      if newWriter.canApply(outputSettings: audioSettings, forMediaType: .audio) {
+        let input = AVAssetWriterInput(mediaType: .audio, outputSettings: audioSettings)
+        input.expectsMediaDataInRealTime = true
+        if newWriter.canAdd(input) {
+          newWriter.add(input)
+          audio = input
+        }
+      } else {
+        NSLog("[VisionCameraAnvil] The encoder rejected the audio settings %@. Recording video only.", "\(audioSettings)")
       }
     }
 

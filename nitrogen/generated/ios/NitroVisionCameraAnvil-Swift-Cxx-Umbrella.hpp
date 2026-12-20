@@ -8,8 +8,26 @@
 #pragma once
 
 // Forward declarations of C++ defined types
+// Forward declaration of `AnvilOutputOptions` to properly resolve imports.
+namespace margelo::nitro::nitrovisioncameraanvil { struct AnvilOutputOptions; }
+// Forward declaration of `AnvilVideoCodec` to properly resolve imports.
+namespace margelo::nitro::nitrovisioncameraanvil { enum class AnvilVideoCodec; }
+// Forward declaration of `CombinedPermissionStatus` to properly resolve imports.
+namespace margelo::nitro::nitrovisioncameraanvil { struct CombinedPermissionStatus; }
+// Forward declaration of `HybridCameraOutputSpec` to properly resolve imports.
+namespace margelo::nitro::camera { class HybridCameraOutputSpec; }
+// Forward declaration of `HybridVisionCameraAnvilFactorySpec` to properly resolve imports.
+namespace margelo::nitro::nitrovisioncameraanvil { class HybridVisionCameraAnvilFactorySpec; }
 // Forward declaration of `HybridVisionCameraAnvilRecorderSpec` to properly resolve imports.
 namespace margelo::nitro::nitrovisioncameraanvil { class HybridVisionCameraAnvilRecorderSpec; }
+// Forward declaration of `InterruptionPolicy` to properly resolve imports.
+namespace margelo::nitro::nitrovisioncameraanvil { enum class InterruptionPolicy; }
+// Forward declaration of `PendingUploadKind` to properly resolve imports.
+namespace margelo::nitro::nitrovisioncameraanvil { enum class PendingUploadKind; }
+// Forward declaration of `PendingUpload` to properly resolve imports.
+namespace margelo::nitro::nitrovisioncameraanvil { struct PendingUpload; }
+// Forward declaration of `RecorderConfig` to properly resolve imports.
+namespace margelo::nitro::nitrovisioncameraanvil { struct RecorderConfig; }
 // Forward declaration of `RecorderErrorCode` to properly resolve imports.
 namespace margelo::nitro::nitrovisioncameraanvil { enum class RecorderErrorCode; }
 // Forward declaration of `RecorderError` to properly resolve imports.
@@ -18,6 +36,8 @@ namespace margelo::nitro::nitrovisioncameraanvil { struct RecorderError; }
 namespace margelo::nitro::nitrovisioncameraanvil { enum class RecorderState; }
 // Forward declaration of `RecordingSegment` to properly resolve imports.
 namespace margelo::nitro::nitrovisioncameraanvil { struct RecordingSegment; }
+// Forward declaration of `RecoveredRecording` to properly resolve imports.
+namespace margelo::nitro::nitrovisioncameraanvil { struct RecoveredRecording; }
 // Forward declaration of `StorageWarningEvent` to properly resolve imports.
 namespace margelo::nitro::nitrovisioncameraanvil { struct StorageWarningEvent; }
 // Forward declaration of `VisionCameraAnvilInterruptionEvent` to properly resolve imports.
@@ -26,22 +46,36 @@ namespace margelo::nitro::nitrovisioncameraanvil { struct VisionCameraAnvilInter
 namespace margelo::nitro::nitrovisioncameraanvil { enum class VisionCameraAnvilInterruptionPhase; }
 // Forward declaration of `VisionCameraAnvilListenerSubscription` to properly resolve imports.
 namespace margelo::nitro::nitrovisioncameraanvil { struct VisionCameraAnvilListenerSubscription; }
+// Forward declaration of `VisionCameraAnvilPermissionStatus` to properly resolve imports.
+namespace margelo::nitro::nitrovisioncameraanvil { enum class VisionCameraAnvilPermissionStatus; }
 
 // Include C++ defined types
+#include "AnvilOutputOptions.hpp"
+#include "AnvilVideoCodec.hpp"
+#include "CombinedPermissionStatus.hpp"
+#include "HybridVisionCameraAnvilFactorySpec.hpp"
 #include "HybridVisionCameraAnvilRecorderSpec.hpp"
+#include "InterruptionPolicy.hpp"
+#include "PendingUpload.hpp"
+#include "PendingUploadKind.hpp"
+#include "RecorderConfig.hpp"
 #include "RecorderError.hpp"
 #include "RecorderErrorCode.hpp"
 #include "RecorderState.hpp"
 #include "RecordingSegment.hpp"
+#include "RecoveredRecording.hpp"
 #include "StorageWarningEvent.hpp"
 #include "VisionCameraAnvilInterruptionEvent.hpp"
 #include "VisionCameraAnvilInterruptionPhase.hpp"
 #include "VisionCameraAnvilListenerSubscription.hpp"
+#include "VisionCameraAnvilPermissionStatus.hpp"
 #include <NitroModules/Promise.hpp>
 #include <NitroModules/Result.hpp>
+#include <VisionCamera/HybridCameraOutputSpec.hpp>
 #include <exception>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -55,6 +89,10 @@ namespace margelo::nitro::nitrovisioncameraanvil { struct VisionCameraAnvilListe
 #include <NitroModules/DateToChronoDate.hpp>
 
 // Forward declarations of Swift defined types
+// Forward declaration of `HybridCameraOutputSpec_cxx` to properly resolve imports.
+namespace VisionCamera { class HybridCameraOutputSpec_cxx; }
+// Forward declaration of `HybridVisionCameraAnvilFactorySpec_cxx` to properly resolve imports.
+namespace NitroVisionCameraAnvil { class HybridVisionCameraAnvilFactorySpec_cxx; }
 // Forward declaration of `HybridVisionCameraAnvilRecorderSpec_cxx` to properly resolve imports.
 namespace NitroVisionCameraAnvil { class HybridVisionCameraAnvilRecorderSpec_cxx; }
 

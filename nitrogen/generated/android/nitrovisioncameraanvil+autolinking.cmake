@@ -33,8 +33,10 @@ target_sources(
   # Autolinking Setup
   ../nitrogen/generated/android/nitrovisioncameraanvilOnLoad.cpp
   # Shared Nitrogen C++ sources
+  ../nitrogen/generated/shared/c++/HybridVisionCameraAnvilFactorySpec.cpp
   ../nitrogen/generated/shared/c++/HybridVisionCameraAnvilRecorderSpec.cpp
   # Android-specific Nitrogen C++ sources
+  ../nitrogen/generated/android/c++/JHybridVisionCameraAnvilFactorySpec.cpp
   ../nitrogen/generated/android/c++/JHybridVisionCameraAnvilRecorderSpec.cpp
 )
 

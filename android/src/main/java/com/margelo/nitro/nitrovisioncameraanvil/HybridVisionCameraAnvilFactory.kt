@@ -1,4 +1,4 @@
-package com.margelo.nitro.visioncameraanvil
+package com.margelo.nitro.nitrovisioncameraanvil
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -11,7 +11,7 @@ import com.facebook.react.modules.core.PermissionListener
 import com.margelo.nitro.NitroModules
 import com.margelo.nitro.camera.HybridCameraOutputSpec
 import com.margelo.nitro.core.Promise
-import com.margelo.nitro.visioncameraanvil.capture.HybridAnvilCameraOutput
+import com.margelo.nitro.nitrovisioncameraanvil.capture.HybridAnvilCameraOutput
 import java.io.File
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.ceil
@@ -25,6 +25,9 @@ class HybridVisionCameraAnvilFactory : HybridVisionCameraAnvilFactorySpec() {
     get() =
       NitroModules.applicationContext
         ?: throw VisionCameraAnvilException(RecorderErrorCode.STATE, "React Native is not initialized yet")
+
+  override val defaultOutputDirectory: String
+    get() = File(context.filesDir, "anvil-recordings").absolutePath
 
   override fun createOutput(options: AnvilOutputOptions): HybridCameraOutputSpec {
     val width = options.targetWidth

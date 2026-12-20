@@ -8,14 +8,28 @@
 #pragma once
 
 // Forward declarations of C++ defined types
+// Forward declaration of `AnvilVideoCodec` to properly resolve imports.
+namespace margelo::nitro::nitrovisioncameraanvil { enum class AnvilVideoCodec; }
+// Forward declaration of `CombinedPermissionStatus` to properly resolve imports.
+namespace margelo::nitro::nitrovisioncameraanvil { struct CombinedPermissionStatus; }
+// Forward declaration of `HybridCameraOutputSpec` to properly resolve imports.
+namespace margelo::nitro::camera { class HybridCameraOutputSpec; }
+// Forward declaration of `HybridVisionCameraAnvilFactorySpec` to properly resolve imports.
+namespace margelo::nitro::nitrovisioncameraanvil { class HybridVisionCameraAnvilFactorySpec; }
 // Forward declaration of `HybridVisionCameraAnvilRecorderSpec` to properly resolve imports.
 namespace margelo::nitro::nitrovisioncameraanvil { class HybridVisionCameraAnvilRecorderSpec; }
+// Forward declaration of `PendingUploadKind` to properly resolve imports.
+namespace margelo::nitro::nitrovisioncameraanvil { enum class PendingUploadKind; }
+// Forward declaration of `PendingUpload` to properly resolve imports.
+namespace margelo::nitro::nitrovisioncameraanvil { struct PendingUpload; }
 // Forward declaration of `RecorderErrorCode` to properly resolve imports.
 namespace margelo::nitro::nitrovisioncameraanvil { enum class RecorderErrorCode; }
 // Forward declaration of `RecorderError` to properly resolve imports.
 namespace margelo::nitro::nitrovisioncameraanvil { struct RecorderError; }
 // Forward declaration of `RecordingSegment` to properly resolve imports.
 namespace margelo::nitro::nitrovisioncameraanvil { struct RecordingSegment; }
+// Forward declaration of `RecoveredRecording` to properly resolve imports.
+namespace margelo::nitro::nitrovisioncameraanvil { struct RecoveredRecording; }
 // Forward declaration of `StorageWarningEvent` to properly resolve imports.
 namespace margelo::nitro::nitrovisioncameraanvil { struct StorageWarningEvent; }
 // Forward declaration of `VisionCameraAnvilInterruptionEvent` to properly resolve imports.
@@ -24,26 +38,41 @@ namespace margelo::nitro::nitrovisioncameraanvil { struct VisionCameraAnvilInter
 namespace margelo::nitro::nitrovisioncameraanvil { enum class VisionCameraAnvilInterruptionPhase; }
 // Forward declaration of `VisionCameraAnvilListenerSubscription` to properly resolve imports.
 namespace margelo::nitro::nitrovisioncameraanvil { struct VisionCameraAnvilListenerSubscription; }
+// Forward declaration of `VisionCameraAnvilPermissionStatus` to properly resolve imports.
+namespace margelo::nitro::nitrovisioncameraanvil { enum class VisionCameraAnvilPermissionStatus; }
 
 // Forward declarations of Swift defined types
+// Forward declaration of `HybridCameraOutputSpec_cxx` to properly resolve imports.
+namespace VisionCamera { class HybridCameraOutputSpec_cxx; }
+// Forward declaration of `HybridVisionCameraAnvilFactorySpec_cxx` to properly resolve imports.
+namespace NitroVisionCameraAnvil { class HybridVisionCameraAnvilFactorySpec_cxx; }
 // Forward declaration of `HybridVisionCameraAnvilRecorderSpec_cxx` to properly resolve imports.
 namespace NitroVisionCameraAnvil { class HybridVisionCameraAnvilRecorderSpec_cxx; }
 
 // Include C++ defined types
+#include "AnvilVideoCodec.hpp"
+#include "CombinedPermissionStatus.hpp"
+#include "HybridVisionCameraAnvilFactorySpec.hpp"
 #include "HybridVisionCameraAnvilRecorderSpec.hpp"
+#include "PendingUpload.hpp"
+#include "PendingUploadKind.hpp"
 #include "RecorderError.hpp"
 #include "RecorderErrorCode.hpp"
 #include "RecordingSegment.hpp"
+#include "RecoveredRecording.hpp"
 #include "StorageWarningEvent.hpp"
 #include "VisionCameraAnvilInterruptionEvent.hpp"
 #include "VisionCameraAnvilInterruptionPhase.hpp"
 #include "VisionCameraAnvilListenerSubscription.hpp"
+#include "VisionCameraAnvilPermissionStatus.hpp"
 #include <NitroModules/Promise.hpp>
 #include <NitroModules/PromiseHolder.hpp>
 #include <NitroModules/Result.hpp>
+#include <VisionCamera/HybridCameraOutputSpec.hpp>
 #include <exception>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -53,6 +82,334 @@ namespace NitroVisionCameraAnvil { class HybridVisionCameraAnvilRecorderSpec_cxx
  */
 namespace margelo::nitro::nitrovisioncameraanvil::bridge::swift {
 
+  // pragma MARK: std::shared_ptr<margelo::nitro::camera::HybridCameraOutputSpec>
+  /**
+   * Specialized version of `std::shared_ptr<margelo::nitro::camera::HybridCameraOutputSpec>`.
+   */
+  using std__shared_ptr_margelo__nitro__camera__HybridCameraOutputSpec_ = std::shared_ptr<margelo::nitro::camera::HybridCameraOutputSpec>;
+  std::shared_ptr<margelo::nitro::camera::HybridCameraOutputSpec> create_std__shared_ptr_margelo__nitro__camera__HybridCameraOutputSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__camera__HybridCameraOutputSpec_(std__shared_ptr_margelo__nitro__camera__HybridCameraOutputSpec_ cppType);
+  
+  // pragma MARK: std::weak_ptr<margelo::nitro::camera::HybridCameraOutputSpec>
+  using std__weak_ptr_margelo__nitro__camera__HybridCameraOutputSpec_ = std::weak_ptr<margelo::nitro::camera::HybridCameraOutputSpec>;
+  inline std__weak_ptr_margelo__nitro__camera__HybridCameraOutputSpec_ weakify_std__shared_ptr_margelo__nitro__camera__HybridCameraOutputSpec_(const std::shared_ptr<margelo::nitro::camera::HybridCameraOutputSpec>& strong) noexcept { return strong; }
+  
+  // pragma MARK: std::optional<double>
+  /**
+   * Specialized version of `std::optional<double>`.
+   */
+  using std__optional_double_ = std::optional<double>;
+  inline std::optional<double> create_std__optional_double_(const double& value) noexcept {
+    return std::optional<double>(value);
+  }
+  inline bool has_value_std__optional_double_(const std::optional<double>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline double get_std__optional_double_(const std::optional<double>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::optional<AnvilVideoCodec>
+  /**
+   * Specialized version of `std::optional<AnvilVideoCodec>`.
+   */
+  using std__optional_AnvilVideoCodec_ = std::optional<AnvilVideoCodec>;
+  inline std::optional<AnvilVideoCodec> create_std__optional_AnvilVideoCodec_(const AnvilVideoCodec& value) noexcept {
+    return std::optional<AnvilVideoCodec>(value);
+  }
+  inline bool has_value_std__optional_AnvilVideoCodec_(const std::optional<AnvilVideoCodec>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline AnvilVideoCodec get_std__optional_AnvilVideoCodec_(const std::optional<AnvilVideoCodec>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::optional<bool>
+  /**
+   * Specialized version of `std::optional<bool>`.
+   */
+  using std__optional_bool_ = std::optional<bool>;
+  inline std::optional<bool> create_std__optional_bool_(const bool& value) noexcept {
+    return std::optional<bool>(value);
+  }
+  inline bool has_value_std__optional_bool_(const std::optional<bool>& optional) noexcept {
+    return optional.has_value();
+  }
+  inline bool get_std__optional_bool_(const std::optional<bool>& optional) noexcept {
+    return optional.value();
+  }
+  
+  // pragma MARK: std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>
+  /**
+   * Specialized version of `std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>`.
+   */
+  using std__shared_ptr_HybridVisionCameraAnvilRecorderSpec_ = std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>;
+  std::shared_ptr<HybridVisionCameraAnvilRecorderSpec> create_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec_(std__shared_ptr_HybridVisionCameraAnvilRecorderSpec_ cppType);
+  
+  // pragma MARK: std::weak_ptr<HybridVisionCameraAnvilRecorderSpec>
+  using std__weak_ptr_HybridVisionCameraAnvilRecorderSpec_ = std::weak_ptr<HybridVisionCameraAnvilRecorderSpec>;
+  inline std__weak_ptr_HybridVisionCameraAnvilRecorderSpec_ weakify_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec_(const std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>& strong) noexcept { return strong; }
+  
+  // pragma MARK: std::shared_ptr<Promise<std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>>>`.
+   */
+  using std__shared_ptr_Promise_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec___ = std::shared_ptr<Promise<std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>>>;
+  inline std::shared_ptr<Promise<std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>>> create_std__shared_ptr_Promise_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec___() noexcept {
+    return Promise<std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>>::create();
+  }
+  inline PromiseHolder<std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>> wrap_std__shared_ptr_Promise_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec___(std::shared_ptr<Promise<std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>>> promise) noexcept {
+    return PromiseHolder<std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>& /* result */)>
+  /**
+   * Specialized version of `std::function<void(const std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>&)>`.
+   */
+  using Func_void_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec_ = std::function<void(const std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec__Wrapper final {
+  public:
+    explicit Func_void_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec__Wrapper(std::function<void(const std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>& /* result */)>&& func): _function(std::make_unique<std::function<void(const std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>& /* result */)>>(std::move(func))) {}
+    inline void call(std::shared_ptr<HybridVisionCameraAnvilRecorderSpec> result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(const std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec_ create_Func_void_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec_(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec__Wrapper wrap_Func_void_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec_(Func_void_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec_ value) noexcept {
+    return Func_void_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec__Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::function<void(const std::exception_ptr& /* error */)>
+  /**
+   * Specialized version of `std::function<void(const std::exception_ptr&)>`.
+   */
+  using Func_void_std__exception_ptr = std::function<void(const std::exception_ptr& /* error */)>;
+  /**
+   * Wrapper class for a `std::function<void(const std::exception_ptr& / * error * /)>`, this can be used from Swift.
+   */
+  class Func_void_std__exception_ptr_Wrapper final {
+  public:
+    explicit Func_void_std__exception_ptr_Wrapper(std::function<void(const std::exception_ptr& /* error */)>&& func): _function(std::make_unique<std::function<void(const std::exception_ptr& /* error */)>>(std::move(func))) {}
+    inline void call(std::exception_ptr error) const noexcept {
+      _function->operator()(error);
+    }
+  private:
+    std::unique_ptr<std::function<void(const std::exception_ptr& /* error */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_std__exception_ptr create_Func_void_std__exception_ptr(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_std__exception_ptr_Wrapper wrap_Func_void_std__exception_ptr(Func_void_std__exception_ptr value) noexcept {
+    return Func_void_std__exception_ptr_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::shared_ptr<Promise<VisionCameraAnvilPermissionStatus>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<VisionCameraAnvilPermissionStatus>>`.
+   */
+  using std__shared_ptr_Promise_VisionCameraAnvilPermissionStatus__ = std::shared_ptr<Promise<VisionCameraAnvilPermissionStatus>>;
+  inline std::shared_ptr<Promise<VisionCameraAnvilPermissionStatus>> create_std__shared_ptr_Promise_VisionCameraAnvilPermissionStatus__() noexcept {
+    return Promise<VisionCameraAnvilPermissionStatus>::create();
+  }
+  inline PromiseHolder<VisionCameraAnvilPermissionStatus> wrap_std__shared_ptr_Promise_VisionCameraAnvilPermissionStatus__(std::shared_ptr<Promise<VisionCameraAnvilPermissionStatus>> promise) noexcept {
+    return PromiseHolder<VisionCameraAnvilPermissionStatus>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(VisionCameraAnvilPermissionStatus /* result */)>
+  /**
+   * Specialized version of `std::function<void(VisionCameraAnvilPermissionStatus)>`.
+   */
+  using Func_void_VisionCameraAnvilPermissionStatus = std::function<void(VisionCameraAnvilPermissionStatus /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(VisionCameraAnvilPermissionStatus / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_VisionCameraAnvilPermissionStatus_Wrapper final {
+  public:
+    explicit Func_void_VisionCameraAnvilPermissionStatus_Wrapper(std::function<void(VisionCameraAnvilPermissionStatus /* result */)>&& func): _function(std::make_unique<std::function<void(VisionCameraAnvilPermissionStatus /* result */)>>(std::move(func))) {}
+    inline void call(int result) const noexcept {
+      _function->operator()(static_cast<VisionCameraAnvilPermissionStatus>(result));
+    }
+  private:
+    std::unique_ptr<std::function<void(VisionCameraAnvilPermissionStatus /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_VisionCameraAnvilPermissionStatus create_Func_void_VisionCameraAnvilPermissionStatus(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_VisionCameraAnvilPermissionStatus_Wrapper wrap_Func_void_VisionCameraAnvilPermissionStatus(Func_void_VisionCameraAnvilPermissionStatus value) noexcept {
+    return Func_void_VisionCameraAnvilPermissionStatus_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::vector<RecordingSegment>
+  /**
+   * Specialized version of `std::vector<RecordingSegment>`.
+   */
+  using std__vector_RecordingSegment_ = std::vector<RecordingSegment>;
+  inline std::vector<RecordingSegment> create_std__vector_RecordingSegment_(size_t size) noexcept {
+    std::vector<RecordingSegment> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::vector<RecoveredRecording>
+  /**
+   * Specialized version of `std::vector<RecoveredRecording>`.
+   */
+  using std__vector_RecoveredRecording_ = std::vector<RecoveredRecording>;
+  inline std::vector<RecoveredRecording> create_std__vector_RecoveredRecording_(size_t size) noexcept {
+    std::vector<RecoveredRecording> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::shared_ptr<Promise<std::vector<RecoveredRecording>>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<std::vector<RecoveredRecording>>>`.
+   */
+  using std__shared_ptr_Promise_std__vector_RecoveredRecording___ = std::shared_ptr<Promise<std::vector<RecoveredRecording>>>;
+  inline std::shared_ptr<Promise<std::vector<RecoveredRecording>>> create_std__shared_ptr_Promise_std__vector_RecoveredRecording___() noexcept {
+    return Promise<std::vector<RecoveredRecording>>::create();
+  }
+  inline PromiseHolder<std::vector<RecoveredRecording>> wrap_std__shared_ptr_Promise_std__vector_RecoveredRecording___(std::shared_ptr<Promise<std::vector<RecoveredRecording>>> promise) noexcept {
+    return PromiseHolder<std::vector<RecoveredRecording>>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const std::vector<RecoveredRecording>& /* result */)>
+  /**
+   * Specialized version of `std::function<void(const std::vector<RecoveredRecording>&)>`.
+   */
+  using Func_void_std__vector_RecoveredRecording_ = std::function<void(const std::vector<RecoveredRecording>& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const std::vector<RecoveredRecording>& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_std__vector_RecoveredRecording__Wrapper final {
+  public:
+    explicit Func_void_std__vector_RecoveredRecording__Wrapper(std::function<void(const std::vector<RecoveredRecording>& /* result */)>&& func): _function(std::make_unique<std::function<void(const std::vector<RecoveredRecording>& /* result */)>>(std::move(func))) {}
+    inline void call(std::vector<RecoveredRecording> result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(const std::vector<RecoveredRecording>& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_std__vector_RecoveredRecording_ create_Func_void_std__vector_RecoveredRecording_(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_std__vector_RecoveredRecording__Wrapper wrap_Func_void_std__vector_RecoveredRecording_(Func_void_std__vector_RecoveredRecording_ value) noexcept {
+    return Func_void_std__vector_RecoveredRecording__Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::shared_ptr<Promise<std::string>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<std::string>>`.
+   */
+  using std__shared_ptr_Promise_std__string__ = std::shared_ptr<Promise<std::string>>;
+  inline std::shared_ptr<Promise<std::string>> create_std__shared_ptr_Promise_std__string__() noexcept {
+    return Promise<std::string>::create();
+  }
+  inline PromiseHolder<std::string> wrap_std__shared_ptr_Promise_std__string__(std::shared_ptr<Promise<std::string>> promise) noexcept {
+    return PromiseHolder<std::string>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const std::string& /* result */)>
+  /**
+   * Specialized version of `std::function<void(const std::string&)>`.
+   */
+  using Func_void_std__string = std::function<void(const std::string& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const std::string& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_std__string_Wrapper final {
+  public:
+    explicit Func_void_std__string_Wrapper(std::function<void(const std::string& /* result */)>&& func): _function(std::make_unique<std::function<void(const std::string& /* result */)>>(std::move(func))) {}
+    inline void call(std::string result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(const std::string& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_std__string create_Func_void_std__string(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_std__string_Wrapper wrap_Func_void_std__string(Func_void_std__string value) noexcept {
+    return Func_void_std__string_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::shared_ptr<Promise<bool>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<bool>>`.
+   */
+  using std__shared_ptr_Promise_bool__ = std::shared_ptr<Promise<bool>>;
+  inline std::shared_ptr<Promise<bool>> create_std__shared_ptr_Promise_bool__() noexcept {
+    return Promise<bool>::create();
+  }
+  inline PromiseHolder<bool> wrap_std__shared_ptr_Promise_bool__(std::shared_ptr<Promise<bool>> promise) noexcept {
+    return PromiseHolder<bool>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(bool /* result */)>
+  /**
+   * Specialized version of `std::function<void(bool)>`.
+   */
+  using Func_void_bool = std::function<void(bool /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(bool / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_bool_Wrapper final {
+  public:
+    explicit Func_void_bool_Wrapper(std::function<void(bool /* result */)>&& func): _function(std::make_unique<std::function<void(bool /* result */)>>(std::move(func))) {}
+    inline void call(bool result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(bool /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_bool create_Func_void_bool(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_bool_Wrapper wrap_Func_void_bool(Func_void_bool value) noexcept {
+    return Func_void_bool_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::vector<PendingUpload>
+  /**
+   * Specialized version of `std::vector<PendingUpload>`.
+   */
+  using std__vector_PendingUpload_ = std::vector<PendingUpload>;
+  inline std::vector<PendingUpload> create_std__vector_PendingUpload_(size_t size) noexcept {
+    std::vector<PendingUpload> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: std::shared_ptr<Promise<std::vector<PendingUpload>>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<std::vector<PendingUpload>>>`.
+   */
+  using std__shared_ptr_Promise_std__vector_PendingUpload___ = std::shared_ptr<Promise<std::vector<PendingUpload>>>;
+  inline std::shared_ptr<Promise<std::vector<PendingUpload>>> create_std__shared_ptr_Promise_std__vector_PendingUpload___() noexcept {
+    return Promise<std::vector<PendingUpload>>::create();
+  }
+  inline PromiseHolder<std::vector<PendingUpload>> wrap_std__shared_ptr_Promise_std__vector_PendingUpload___(std::shared_ptr<Promise<std::vector<PendingUpload>>> promise) noexcept {
+    return PromiseHolder<std::vector<PendingUpload>>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void(const std::vector<PendingUpload>& /* result */)>
+  /**
+   * Specialized version of `std::function<void(const std::vector<PendingUpload>&)>`.
+   */
+  using Func_void_std__vector_PendingUpload_ = std::function<void(const std::vector<PendingUpload>& /* result */)>;
+  /**
+   * Wrapper class for a `std::function<void(const std::vector<PendingUpload>& / * result * /)>`, this can be used from Swift.
+   */
+  class Func_void_std__vector_PendingUpload__Wrapper final {
+  public:
+    explicit Func_void_std__vector_PendingUpload__Wrapper(std::function<void(const std::vector<PendingUpload>& /* result */)>&& func): _function(std::make_unique<std::function<void(const std::vector<PendingUpload>& /* result */)>>(std::move(func))) {}
+    inline void call(std::vector<PendingUpload> result) const noexcept {
+      _function->operator()(result);
+    }
+  private:
+    std::unique_ptr<std::function<void(const std::vector<PendingUpload>& /* result */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_std__vector_PendingUpload_ create_Func_void_std__vector_PendingUpload_(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_std__vector_PendingUpload__Wrapper wrap_Func_void_std__vector_PendingUpload_(Func_void_std__vector_PendingUpload_ value) noexcept {
+    return Func_void_std__vector_PendingUpload__Wrapper(std::move(value));
+  }
+  
   // pragma MARK: std::shared_ptr<Promise<void>>
   /**
    * Specialized version of `std::shared_ptr<Promise<void>>`.
@@ -87,37 +444,106 @@ namespace margelo::nitro::nitrovisioncameraanvil::bridge::swift {
     return Func_void_Wrapper(std::move(value));
   }
   
-  // pragma MARK: std::function<void(const std::exception_ptr& /* error */)>
+  // pragma MARK: std::shared_ptr<HybridVisionCameraAnvilFactorySpec>
   /**
-   * Specialized version of `std::function<void(const std::exception_ptr&)>`.
+   * Specialized version of `std::shared_ptr<HybridVisionCameraAnvilFactorySpec>`.
    */
-  using Func_void_std__exception_ptr = std::function<void(const std::exception_ptr& /* error */)>;
-  /**
-   * Wrapper class for a `std::function<void(const std::exception_ptr& / * error * /)>`, this can be used from Swift.
-   */
-  class Func_void_std__exception_ptr_Wrapper final {
-  public:
-    explicit Func_void_std__exception_ptr_Wrapper(std::function<void(const std::exception_ptr& /* error */)>&& func): _function(std::make_unique<std::function<void(const std::exception_ptr& /* error */)>>(std::move(func))) {}
-    inline void call(std::exception_ptr error) const noexcept {
-      _function->operator()(error);
-    }
-  private:
-    std::unique_ptr<std::function<void(const std::exception_ptr& /* error */)>> _function;
-  } SWIFT_NONCOPYABLE;
-  Func_void_std__exception_ptr create_Func_void_std__exception_ptr(void* NON_NULL swiftClosureWrapper) noexcept;
-  inline Func_void_std__exception_ptr_Wrapper wrap_Func_void_std__exception_ptr(Func_void_std__exception_ptr value) noexcept {
-    return Func_void_std__exception_ptr_Wrapper(std::move(value));
+  using std__shared_ptr_HybridVisionCameraAnvilFactorySpec_ = std::shared_ptr<HybridVisionCameraAnvilFactorySpec>;
+  std::shared_ptr<HybridVisionCameraAnvilFactorySpec> create_std__shared_ptr_HybridVisionCameraAnvilFactorySpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridVisionCameraAnvilFactorySpec_(std__shared_ptr_HybridVisionCameraAnvilFactorySpec_ cppType);
+  
+  // pragma MARK: std::weak_ptr<HybridVisionCameraAnvilFactorySpec>
+  using std__weak_ptr_HybridVisionCameraAnvilFactorySpec_ = std::weak_ptr<HybridVisionCameraAnvilFactorySpec>;
+  inline std__weak_ptr_HybridVisionCameraAnvilFactorySpec_ weakify_std__shared_ptr_HybridVisionCameraAnvilFactorySpec_(const std::shared_ptr<HybridVisionCameraAnvilFactorySpec>& strong) noexcept { return strong; }
+  
+  // pragma MARK: Result<std::shared_ptr<margelo::nitro::camera::HybridCameraOutputSpec>>
+  using Result_std__shared_ptr_margelo__nitro__camera__HybridCameraOutputSpec__ = Result<std::shared_ptr<margelo::nitro::camera::HybridCameraOutputSpec>>;
+  inline Result_std__shared_ptr_margelo__nitro__camera__HybridCameraOutputSpec__ create_Result_std__shared_ptr_margelo__nitro__camera__HybridCameraOutputSpec__(const std::shared_ptr<margelo::nitro::camera::HybridCameraOutputSpec>& value) noexcept {
+    return Result<std::shared_ptr<margelo::nitro::camera::HybridCameraOutputSpec>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_margelo__nitro__camera__HybridCameraOutputSpec__ create_Result_std__shared_ptr_margelo__nitro__camera__HybridCameraOutputSpec__(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<margelo::nitro::camera::HybridCameraOutputSpec>>::withError(error);
   }
   
-  // pragma MARK: std::vector<RecordingSegment>
-  /**
-   * Specialized version of `std::vector<RecordingSegment>`.
-   */
-  using std__vector_RecordingSegment_ = std::vector<RecordingSegment>;
-  inline std::vector<RecordingSegment> create_std__vector_RecordingSegment_(size_t size) noexcept {
-    std::vector<RecordingSegment> vector;
-    vector.reserve(size);
-    return vector;
+  // pragma MARK: Result<std::shared_ptr<Promise<std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>>>>
+  using Result_std__shared_ptr_Promise_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec____ = Result<std::shared_ptr<Promise<std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>>>>;
+  inline Result_std__shared_ptr_Promise_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec____ create_Result_std__shared_ptr_Promise_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec____(const std::shared_ptr<Promise<std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec____ create_Result_std__shared_ptr_Promise_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec____(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<VisionCameraAnvilPermissionStatus>
+  using Result_VisionCameraAnvilPermissionStatus_ = Result<VisionCameraAnvilPermissionStatus>;
+  inline Result_VisionCameraAnvilPermissionStatus_ create_Result_VisionCameraAnvilPermissionStatus_(VisionCameraAnvilPermissionStatus value) noexcept {
+    return Result<VisionCameraAnvilPermissionStatus>::withValue(std::move(value));
+  }
+  inline Result_VisionCameraAnvilPermissionStatus_ create_Result_VisionCameraAnvilPermissionStatus_(const std::exception_ptr& error) noexcept {
+    return Result<VisionCameraAnvilPermissionStatus>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<VisionCameraAnvilPermissionStatus>>>
+  using Result_std__shared_ptr_Promise_VisionCameraAnvilPermissionStatus___ = Result<std::shared_ptr<Promise<VisionCameraAnvilPermissionStatus>>>;
+  inline Result_std__shared_ptr_Promise_VisionCameraAnvilPermissionStatus___ create_Result_std__shared_ptr_Promise_VisionCameraAnvilPermissionStatus___(const std::shared_ptr<Promise<VisionCameraAnvilPermissionStatus>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<VisionCameraAnvilPermissionStatus>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_VisionCameraAnvilPermissionStatus___ create_Result_std__shared_ptr_Promise_VisionCameraAnvilPermissionStatus___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<VisionCameraAnvilPermissionStatus>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<CombinedPermissionStatus>
+  using Result_CombinedPermissionStatus_ = Result<CombinedPermissionStatus>;
+  inline Result_CombinedPermissionStatus_ create_Result_CombinedPermissionStatus_(const CombinedPermissionStatus& value) noexcept {
+    return Result<CombinedPermissionStatus>::withValue(value);
+  }
+  inline Result_CombinedPermissionStatus_ create_Result_CombinedPermissionStatus_(const std::exception_ptr& error) noexcept {
+    return Result<CombinedPermissionStatus>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<std::vector<RecoveredRecording>>>>
+  using Result_std__shared_ptr_Promise_std__vector_RecoveredRecording____ = Result<std::shared_ptr<Promise<std::vector<RecoveredRecording>>>>;
+  inline Result_std__shared_ptr_Promise_std__vector_RecoveredRecording____ create_Result_std__shared_ptr_Promise_std__vector_RecoveredRecording____(const std::shared_ptr<Promise<std::vector<RecoveredRecording>>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<std::vector<RecoveredRecording>>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_std__vector_RecoveredRecording____ create_Result_std__shared_ptr_Promise_std__vector_RecoveredRecording____(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<std::vector<RecoveredRecording>>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<std::string>>>
+  using Result_std__shared_ptr_Promise_std__string___ = Result<std::shared_ptr<Promise<std::string>>>;
+  inline Result_std__shared_ptr_Promise_std__string___ create_Result_std__shared_ptr_Promise_std__string___(const std::shared_ptr<Promise<std::string>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<std::string>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_std__string___ create_Result_std__shared_ptr_Promise_std__string___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<std::string>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<bool>>>
+  using Result_std__shared_ptr_Promise_bool___ = Result<std::shared_ptr<Promise<bool>>>;
+  inline Result_std__shared_ptr_Promise_bool___ create_Result_std__shared_ptr_Promise_bool___(const std::shared_ptr<Promise<bool>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<bool>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_bool___ create_Result_std__shared_ptr_Promise_bool___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<bool>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<std::vector<PendingUpload>>>>
+  using Result_std__shared_ptr_Promise_std__vector_PendingUpload____ = Result<std::shared_ptr<Promise<std::vector<PendingUpload>>>>;
+  inline Result_std__shared_ptr_Promise_std__vector_PendingUpload____ create_Result_std__shared_ptr_Promise_std__vector_PendingUpload____(const std::shared_ptr<Promise<std::vector<PendingUpload>>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<std::vector<PendingUpload>>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_std__vector_PendingUpload____ create_Result_std__shared_ptr_Promise_std__vector_PendingUpload____(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<std::vector<PendingUpload>>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<void>>>
+  using Result_std__shared_ptr_Promise_void___ = Result<std::shared_ptr<Promise<void>>>;
+  inline Result_std__shared_ptr_Promise_void___ create_Result_std__shared_ptr_Promise_void___(const std::shared_ptr<Promise<void>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<void>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_void___ create_Result_std__shared_ptr_Promise_void___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<void>>>::withError(error);
   }
   
   // pragma MARK: std::shared_ptr<Promise<std::vector<RecordingSegment>>>
@@ -232,28 +658,6 @@ namespace margelo::nitro::nitrovisioncameraanvil::bridge::swift {
     return Func_void_StorageWarningEvent_Wrapper(std::move(value));
   }
   
-  // pragma MARK: std::function<void(const std::string& /* manifestPath */)>
-  /**
-   * Specialized version of `std::function<void(const std::string&)>`.
-   */
-  using Func_void_std__string = std::function<void(const std::string& /* manifestPath */)>;
-  /**
-   * Wrapper class for a `std::function<void(const std::string& / * manifestPath * /)>`, this can be used from Swift.
-   */
-  class Func_void_std__string_Wrapper final {
-  public:
-    explicit Func_void_std__string_Wrapper(std::function<void(const std::string& /* manifestPath */)>&& func): _function(std::make_unique<std::function<void(const std::string& /* manifestPath */)>>(std::move(func))) {}
-    inline void call(std::string manifestPath) const noexcept {
-      _function->operator()(manifestPath);
-    }
-  private:
-    std::unique_ptr<std::function<void(const std::string& /* manifestPath */)>> _function;
-  } SWIFT_NONCOPYABLE;
-  Func_void_std__string create_Func_void_std__string(void* NON_NULL swiftClosureWrapper) noexcept;
-  inline Func_void_std__string_Wrapper wrap_Func_void_std__string(Func_void_std__string value) noexcept {
-    return Func_void_std__string_Wrapper(std::move(value));
-  }
-  
   // pragma MARK: std::function<void(const RecorderError& /* error */)>
   /**
    * Specialized version of `std::function<void(const RecorderError&)>`.
@@ -274,27 +678,6 @@ namespace margelo::nitro::nitrovisioncameraanvil::bridge::swift {
   Func_void_RecorderError create_Func_void_RecorderError(void* NON_NULL swiftClosureWrapper) noexcept;
   inline Func_void_RecorderError_Wrapper wrap_Func_void_RecorderError(Func_void_RecorderError value) noexcept {
     return Func_void_RecorderError_Wrapper(std::move(value));
-  }
-  
-  // pragma MARK: std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>
-  /**
-   * Specialized version of `std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>`.
-   */
-  using std__shared_ptr_HybridVisionCameraAnvilRecorderSpec_ = std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>;
-  std::shared_ptr<HybridVisionCameraAnvilRecorderSpec> create_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
-  void* NON_NULL get_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec_(std__shared_ptr_HybridVisionCameraAnvilRecorderSpec_ cppType);
-  
-  // pragma MARK: std::weak_ptr<HybridVisionCameraAnvilRecorderSpec>
-  using std__weak_ptr_HybridVisionCameraAnvilRecorderSpec_ = std::weak_ptr<HybridVisionCameraAnvilRecorderSpec>;
-  inline std__weak_ptr_HybridVisionCameraAnvilRecorderSpec_ weakify_std__shared_ptr_HybridVisionCameraAnvilRecorderSpec_(const std::shared_ptr<HybridVisionCameraAnvilRecorderSpec>& strong) noexcept { return strong; }
-  
-  // pragma MARK: Result<std::shared_ptr<Promise<void>>>
-  using Result_std__shared_ptr_Promise_void___ = Result<std::shared_ptr<Promise<void>>>;
-  inline Result_std__shared_ptr_Promise_void___ create_Result_std__shared_ptr_Promise_void___(const std::shared_ptr<Promise<void>>& value) noexcept {
-    return Result<std::shared_ptr<Promise<void>>>::withValue(value);
-  }
-  inline Result_std__shared_ptr_Promise_void___ create_Result_std__shared_ptr_Promise_void___(const std::exception_ptr& error) noexcept {
-    return Result<std::shared_ptr<Promise<void>>>::withError(error);
   }
   
   // pragma MARK: Result<std::shared_ptr<Promise<std::vector<RecordingSegment>>>>

@@ -117,4 +117,23 @@ android {
 dependencies {
   implementation "com.facebook.react:react-android"
   implementation project(":react-native-nitro-modules")
+  // Vision Camera, for HybridCameraOutputSpec and NativeCameraOutput.
+  implementation project(":react-native-vision-camera")
+
+  // CameraX. Vision Camera declares it as `implementation`, so it is not visible here
+  // without declaring it again. Keep the version equal to Vision Camera's
+  // (5.2.5 uses 1.7.0-rc02).
+  def camerax_version = "1.7.0-rc02"
+  implementation "androidx.camera:camera-core:${camerax_version}"
+  implementation "androidx.camera:camera-video:${camerax_version}"
+
+  // StreamPack: encoder pipeline and MPEG-TS muxer. `api`, because libraries that add
+  // their own output to the pipeline (react-native-nitro-media-live-stream) see its types.
+  // Pinned exactly: Anvil uses StreamPack's internal source and endpoint interfaces,
+  // which can change between releases.
+  // Do NOT move to 3.2.1 yet: it requires compileSdk 37 and AGP 9.1+ in every consuming app.
+  api "io.github.thibaultbee.streampack:streampack-core:3.2.0"
+
+  // Same version StreamPack 3.2.0 is built against.
+  implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2"
 }

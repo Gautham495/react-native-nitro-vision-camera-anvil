@@ -135,13 +135,53 @@ final class HybridAnvilCameraOutput: HybridCameraOutputSpec, NativeCameraOutput,
 
   func recommendedAudioSettings(fileType: AVFileType) -> [String: Any]? {
     guard isAudioEnabled, let capture = makeAudioCaptureIfNeeded() else { return nil }
-    guard
-      var settings = capture.output.recommendedAudioSettingsForAssetWriter(writingTo: fileType) as? [String: Any]
-    else {
-      return nil
+    // The system's recommendation is only a starting point. Before the audio session
+    // has run it can hold values `AVAssetWriterInput` rejects by raising an Objective-C
+    // exception, which Swift cannot catch. So the settings are rebuilt from checked values.
+    let recommended =
+      capture.output.recommendedAudioSettingsForAssetWriter(writingTo: fileType) as? [String: Any] ?? [:]
+
+    let aacSampleRates: [Double] = [8_000, 11_025, 12_000, 16_000, 22_050, 24_000, 32_000, 44_100, 48_000]
+    var sampleRate = (recommended[AVSampleRateKey] as? NSNumber)?.doubleValue ?? 0
+    if !aacSampleRates.contains(sampleRate) { sampleRate = 44_100 }
+
+    var channels = (recommended[AVNumberOfChannelsKey] as? NSNumber)?.intValue ?? 0
+    if channels < 1 || channels > 2 { channels = 1 }
+
+    var settings: [String: Any] = [
+      AVFormatIDKey: kAudioFormatMPEG4AAC,
+      AVSampleRateKey: sampleRate,
+      AVNumberOfChannelsKey: channels,
+    ]
+    // AAC accepts only certain bit rates for a given sample rate and channel count.
+    // Ask the encoder which, and take the closest one at or below the requested rate.
+    if let bitRate = Self.applicableAACBitRate(requested: audioBitRate, sampleRate: sampleRate, channels: channels) {
+      settings[AVEncoderBitRateKey] = bitRate
     }
-    settings[AVEncoderBitRateKey] = audioBitRate
     return settings
+  }
+
+  private static func applicableAACBitRate(requested: Int, sampleRate: Double, channels: Int) -> Int? {
+    guard
+      let pcm = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: AVAudioChannelCount(channels))
+    else { return nil }
+    var description = AudioStreamBasicDescription(
+      mSampleRate: sampleRate,
+      mFormatID: kAudioFormatMPEG4AAC,
+      mFormatFlags: 0,
+      mBytesPerPacket: 0,
+      mFramesPerPacket: 1024,
+      mBytesPerFrame: 0,
+      mChannelsPerFrame: UInt32(channels),
+      mBitsPerChannel: 0,
+      mReserved: 0)
+    guard
+      let aac = AVAudioFormat(streamDescription: &description),
+      let converter = AVAudioConverter(from: pcm, to: aac)
+    else { return nil }
+    let rates = (converter.applicableEncodeBitRates ?? []).map { $0.intValue }.sorted()
+    guard !rates.isEmpty else { return nil }
+    return rates.last(where: { $0 <= requested }) ?? rates.first
   }
 
   var recommendedMovieTimeScale: CMTimeScale? {

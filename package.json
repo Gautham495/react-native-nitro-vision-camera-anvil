@@ -87,6 +87,7 @@
     "react": "19.2.3",
     "react-native": "0.86.2",
     "react-native-builder-bob": "^0.43.2",
+    "react-native-nitro-image": "0.15.2",
     "react-native-nitro-modules": "^0.37.1",
     "react-native-vision-camera": "5.2.5",
     "react-native-web": "~0.21.2",

@@ -1,77 +1,155 @@
+<a href="https://gauthamvijay.com">
+  <picture>
+    <img alt="react-native-nitro-vision-camera-anvil" src="./docs/img/banner.png" />
+  </picture>
+</a>
+
 # react-native-nitro-vision-camera-anvil
 
-Long video recording for [react-native-vision-camera](https://github.com/mrousavy/react-native-vision-camera) v5 that survives crashes, written as real HLS.
+**React Native Nitro Module** for **crash-surviving, long-form video recording** on [react-native-vision-camera](https://github.com/mrousavy/react-native-vision-camera) v5 — one continuous encode, cut on key frames into HLS segments with no gap between them, journaled in a live HLS manifest as it goes. Built for recordings longer than a couple of minutes that must survive crashes, force-quits and dead batteries, and upload to your object store while they happen.
 
-Vision Camera's recorder writes one file that only becomes playable when the recording
-is stopped cleanly. If the app crashes three minutes in, the three minutes are gone.
-Anvil records the same camera through its own output: one continuous encode, cut into
-HLS segments on key frames with no frame lost between them. Each segment is on disk and
-in the playlist seconds after it was captured.
+---
 
-It is the video sibling of
-[react-native-nitro-audio-anvil](https://github.com/Gautham495/react-native-nitro-audio-anvil)
-and keeps its recovery calls and upload sentinels.
+> [!WARNING]
+>
+> **Status: first build in progress.** The native code was written against the sources of Vision Camera 5.2.5, Nitro Modules 0.37.2, StreamPack 3.2.1 and CameraX 1.7.0-rc02, and against Apple's documentation. It has not yet been compiled and run end to end on a device. Nothing below is a tested claim until the [testing checklist](#-testing-checklist) is done.
 
-> **Status: not compiled yet.** The native code was written against the sources of
-> Vision Camera 5.2.5, Nitro Modules 0.37.2, StreamPack 3.2.1 and CameraX, and against
-> Apple's documentation. It has not been built or run. Run `nitrogen`, build both
-> platforms, and go through [Testing checklist](#testing-checklist) before relying on it.
+> [!NOTE]
+>
+> - This is the video sibling of [react-native-nitro-audio-anvil](https://github.com/Gautham495/react-native-nitro-audio-anvil). Same idea, same recovery calls, same upload sentinels, applied to a camera.
+> - Vision Camera's recorder writes one `.mp4` / `.mov` that only becomes playable when the recording is stopped cleanly. If the app is killed three minutes in, the three minutes are gone. That is not a Vision Camera bug: a container that needs a finalize step is the wrong shape for a recording that can be interrupted at any second.
+> - Splitting that recorder into short files does not fix it either. iOS has to stop a file before starting the next and CameraX has no split call, so every boundary drops frames.
+> - Anvil plugs into Vision Camera as a **custom camera output** and records the frames itself. One encoder runs for the whole stretch and a segment boundary is just a key frame, so there is **no gap between segments**. Each segment is on disk and in `manifest.m3u8` seconds after it was captured.
+> - Anvil does **not** implement an encoder or a muxer. iOS uses `AVAssetWriter` in Apple's HLS profile. Android uses `MediaCodec` driven by [StreamPack](https://github.com/ThibaultBee/StreamPack) and StreamPack's MPEG-TS muxer. Anvil's own code is the bridge from Vision Camera to those, the file cutting, and the journal.
+> - Because the output is real HLS, the same segments that survive a crash also **upload live to R2 (or any object store) during recording**, and any HLS player can play the manifest.
+>
+> **What you get out of the box:**
+>
+> - A Vision Camera output (`VisionCameraAnvil.createOutput`) you pass to `<Camera outputs>` instead of `useVideoOutput`
+> - Gapless H.264 or HEVC video with AAC audio, cut every `segmentDurationMs`
+> - Live HLS manifest rewritten atomically after every segment, sealed with `#EXT-X-ENDLIST` on `stop()`
+> - **Folder-per-recording** layout under a `recordingId` you own — one folder, one manifest, one object-key prefix for uploads
+> - `VisionCameraAnvil.discoverOrphanedRecordings(dir)` — folder-level recovery after a crash
+> - Resume across a crash: `createRecorder(output, { recordingId, resume: true, ... })` continues in the same folder with `#EXT-X-DISCONTINUITY`
+> - `VisionCameraAnvil.retryPendingUploads(dir)` — a second recovery queue for files written locally but never confirmed uploaded, via `.uploaded` sentinels
+> - `VisionCameraAnvil.concatenate(dir, recordingId, out)` to join the segments into one `.mp4` without re-encoding
+> - Interruption events and optional auto-resume when camera frames return
+> - Storage warning below a free-space threshold you choose
+>
+> **What this library does NOT do** (by design):
+>
+> - **No background recording.** iOS and Android stop camera capture when the app leaves the foreground. The recorder becomes `interrupted` and continues when frames return.
+> - **No upload transport.** Anvil emits `addSegmentCompletedListener` and `addManifestUpdatedListener` with file paths; you write the HTTP layer. Anvil owns the disk; JS owns the network.
+> - **No playback.** Any HLS player works.
+> - **No RTMP or SRT.** That is [react-native-nitro-media-live-stream](https://github.com/Gautham495/react-native-nitro-media-live-stream), which attaches a publisher to the same output.
+> - **No PCM or speaker-window events.** Use audio-anvil for audio-only work.
 
-## How it works
+---
+
+## 📦 Installation
+
+```bash
+yarn add react-native-nitro-vision-camera-anvil react-native-vision-camera react-native-nitro-image react-native-nitro-modules
+cd ios && pod install
+```
+
+`react-native-nitro-image` is a peer dependency of Vision Camera v5; Vision Camera's Android build needs it.
+
+> [!IMPORTANT]
+>
+> - **iOS**: written, not yet device-tested ⚠️
+>   - `AVCaptureVideoDataOutput` (via Vision Camera) + Anvil's own microphone session → `AVAssetWriter` with the Apple HLS profile
+>   - Output: `init-NNNNN.mp4` + fragmented MP4 `.m4s` segments
+>   - iOS 15.1+
+> - **Android**: written, not yet device-tested ⚠️
+>   - CameraX `VideoCapture` → StreamPack 3.2.1 pipeline → `MediaCodec` → MPEG-TS `.ts` segments
+>   - Android 7.0+ (API 24+)
+>   - StreamPack 3.2.1 is built with Kotlin 2.4. An app compiling with an older Kotlin may refuse to read it; this is one of the first things to check.
+> - React Native 0.75+ with the New Architecture (required by Nitro Modules), `react-native-nitro-modules` 0.37.2+, `react-native-vision-camera` 5.2.5+.
+
+---
+
+## 🎥 Demo
+
+<table>
+  <tr>
+    <th align="center">🍏 iOS Demo</th>
+    <th align="center">🤖 Android Demo</th>
+  </tr>
+  <tr>
+    <td align="center">
+    <img src="./docs/videos/iOS.gif" width="300" alt="Demo GIF" />
+    </td>
+     <td align="center">
+    <img src="./docs/videos/android.gif" width="300" alt="Demo GIF" />
+    </td>
+  </tr>
+</table>
+
+<!-- TODO: record the demo GIFs once both platforms run. -->
+
+---
+
+## 📚 Documentation
+
+| Doc                                 | When to read                                                                       |
+| ----------------------------------- | ---------------------------------------------------------------------------------- |
+| [Recovery](./recovery.md)           | Folder-per-recording layout, `discoverOrphanedRecordings`, resume/finalize/discard |
+| [Verification](./VERIFICATION.md)   | Which APIs were read in source, which were not, and what still has to be measured  |
+
+---
+
+## 🧠 Overview
+
+| Feature                     | Implementation                                                                                         |
+| --------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Integration                 | A custom Vision Camera `CameraOutput` (`HybridCameraOutputSpec` + `NativeCameraOutput`)                 |
+| Format                      | iOS: fragmented MP4 (`.m4s`) + `#EXT-X-MAP` init segments. Android: MPEG-TS (`.ts`)                    |
+| Layout                      | Folder-per-recording under a caller-owned `recordingId`; one `manifest.m3u8` + numbered segments       |
+| Segmentation                | One continuous encode, cut on key frames every `segmentDurationMs`; no frame lost at a boundary        |
+| Durability                  | Manifest rewritten tmp + rename after every segment; segment names carry their length                  |
+| Live upload                 | Real HLS — the same segments feed local disk and your per-file uploader                                |
+| Interruptions               | Detected when frames stop for two seconds or the app backgrounds; event emitted; optional auto-resume  |
+| Crash & force-quit recovery | `discoverOrphanedRecordings` → `RecoveredRecording[]`                                                  |
+| Stitching                   | `concatenate(dir, id, out)` → one `.mp4`, no re-encoding, pauses closed up                             |
+| Upload recovery             | `.uploaded` sentinels; `retryPendingUploads` returns what did not ship, in player order                |
+| Storage guard               | Warning event below a configurable free-space threshold                                                |
+| Shared capture core         | Other native libraries can attach their own consumer to the same output (see [below](#-for-native-library-authors)) |
 
 ```
 Vision Camera session
         |
-   Anvil output  (a custom Vision Camera output; replaces useVideoOutput)
+   Anvil output  (replaces useVideoOutput)
         |
    iOS:      AVCaptureVideoDataOutput + own mic session -> AVAssetWriter (Apple HLS profile)
    Android:  CameraX VideoCapture -> StreamPack surface -> MediaCodec -> StreamPack TS muxer
         |
    <outputDirectory>/<recordingId>/
-     manifest.m3u8          HLS media playlist, rewritten atomically after every segment
-     init-00000.mp4         iOS only: initialization segment (#EXT-X-MAP)
-     00000-6006.m4s         iOS: fragmented MP4 media segment (index, length in ms)
-     00000-6000.ts          Android: MPEG-TS segment
-     00000-6000.ts.uploaded marker you create with markSegmentUploaded
+     manifest.m3u8          HLS media playlist
+     init-00000.mp4         iOS only: initialization segment
+     00000-6006.m4s         iOS: media segment (index, length in ms)
+     00000-6000.ts          Android: media segment
+     00000-6000.ts.uploaded marker created by markSegmentUploaded
 ```
 
-Anvil does not implement an encoder or a muxer. On iOS both are `AVAssetWriter`. On
-Android the encoder is `MediaCodec` driven by
-[StreamPack](https://github.com/ThibaultBee/StreamPack) and the muxer is StreamPack's.
-Anvil's own code is the bridge from Vision Camera to those, the file cutting, and the
-journal.
+---
 
-## What you get and what you do not
+## 🛡️ Fault tolerance, in detail
 
-| | |
-| --- | --- |
-| Gap between segments | None. One encoder runs for the whole stretch; a segment boundary is a key frame. |
-| Crash or kill | iOS: you lose the segment the encoder was holding (up to `segmentDurationMs`). Android: the open segment is on disk and recovery keeps it. |
-| Playback | `manifest.m3u8` is a real HLS playlist. Upload the folder and point a player at it. |
-| Pause, interruption | The encoder is flushed and restarted. The playlist gets `#EXT-X-DISCONTINUITY`. |
-| Background recording | Not possible. iOS and Android stop camera capture when the app leaves the foreground. The recorder becomes `interrupted` and, with `onInterruption: 'resume'`, continues when frames return. |
-| Live streaming | Not here. See `react-native-nitro-media-live-stream`, which adds an RTMP/SRT publisher to the same output. |
+| Failure                              | What Anvil does                                                                                              | What you get back                                                        |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| App force-quit / crash / OOM kill    | Finished segments are already on disk and in the manifest. Discovery repairs the folder on next launch.     | iOS: every finished segment. Android: also the segment that was open.    |
+| Device reboot / battery dies         | Same as force-quit                                                                                           | Same as above                                                            |
+| App backgrounded / camera taken away | Frames stop → the encoder is flushed, the segment closed, the recorder becomes `interrupted`                 | An `interruption` event; with `onInterruption: 'resume'`, auto-resume    |
+| Pause / resume                       | Encoder flushed and restarted; manifest gets `#EXT-X-DISCONTINUITY`                                          | A playable recording with the pause removed on `concatenate`             |
+| Upload fails mid-recording           | Nothing — uploads are yours. Success is recorded by `.uploaded` sentinels                                    | `retryPendingUploads` returns the queue to drain on next launch          |
+| Free space low                       | Warning event at `start()` and at rotations                                                                  | Time to prompt the user                                                  |
 
-## Requirements
+**What a kill costs.** iOS: up to one `segmentDurationMs`, because `AVAssetWriter` holds a segment in memory until it is complete. Android: about the last second, because MPEG-TS is written as it is encoded and recovery keeps the open file.
 
-- React Native 0.75 or newer with the New Architecture
-- `react-native-nitro-modules` 0.37.2 or newer
-- `react-native-vision-camera` 5.2.5 or newer
-- iOS 15.1 or newer, Android API 24 or newer
-- Android: StreamPack 3.2.1 is built with Kotlin 2.4 and Java 18. If your app's Kotlin
-  is older than 2.3 the build may refuse to read it. This is untested.
+---
 
-## Installation
-
-```sh
-yarn add react-native-nitro-vision-camera-anvil react-native-vision-camera react-native-nitro-modules
-cd ios && pod install
-```
-
-Camera and microphone permissions are declared by your app, as Vision Camera's
-installation guide describes. This library adds none.
-
-## Usage
+## ⚙️ Basic Usage
 
 ```tsx
 import { useMemo } from 'react';
@@ -80,6 +158,7 @@ import { VisionCameraAnvil } from 'react-native-nitro-vision-camera-anvil';
 
 function Screen() {
   const device = useCameraDevice('back');
+
   // Create the output once. It owns the encoder pipeline.
   const output = useMemo(
     () =>
@@ -95,48 +174,47 @@ function Screen() {
 
   async function record() {
     const recorder = await VisionCameraAnvil.createRecorder(output, {
-      outputDirectory: recordingsDirectory, // an absolute path that survives restarts
-      recordingId: `rec-${Date.now()}`,
-      segmentDurationMs: 6000,
+      outputDirectory: recordingsDirectory, // absolute path that survives restarts
+      recordingId: `rec-${Date.now()}`, // yours to own — one path segment
+      segmentDurationMs: 6000, // a multiple of 1000, 1000..60000
       onInterruption: 'resume',
       storageWarningBytes: 500 * 1024 * 1024,
     });
 
-    const uploadedInits = new Set<string>();
-    recorder.addSegmentCompletedListener(async (segment) => {
-      if (segment.initFilename !== '' && !uploadedInits.has(segment.initFilename)) {
-        uploadedInits.add(segment.initFilename);
-        await upload(`${recorder.folderPath}/${segment.initFilename}`);
-        await recorder.markSegmentUploaded(segment.initFilename);
-      }
-      await upload(segment.filePath);
-      await recorder.markSegmentUploaded(segment.filename);
+    recorder.addSegmentCompletedListener((segment) => {
+      // segment.filePath, segment.filename, segment.initFilename (iOS), segment.durationMs
+      syncAgent.enqueue(segment);
     });
-    recorder.addManifestUpdatedListener(async (manifestPath) => {
-      await upload(manifestPath);
-      await recorder.markSegmentUploaded('manifest.m3u8');
+    recorder.addManifestUpdatedListener((manifestPath) => {
+      syncAgent.enqueueManifest(manifestPath);
     });
+    recorder.addInterruptionListener((e) => {
+      // e.phase === 'began' | 'ended'
+    });
+    recorder.addErrorListener((error) => console.warn(error.code, error.message));
 
     await recorder.start();
-    // later
-    const segments = await recorder.stop();
+    // ...
+    const segments = await recorder.stop(); // seals manifest.m3u8 with #EXT-X-ENDLIST
   }
 
   return <Camera device={device} isActive={true} outputs={[output]} style={{ flex: 1 }} />;
 }
 ```
 
-Use the Anvil output instead of `useVideoOutput(...)`, not next to it. On Android both
-are CameraX video-capture use cases and a camera takes only one.
+Use the Anvil output **instead of** `useVideoOutput(...)`, not next to it. On Android both are CameraX video-capture use cases and a camera takes only one.
 
-Ask for the microphone permission before the first `start()` when `enableAudio` is on.
+### One file instead of segments
+
+```ts
+const mp4Path = await VisionCameraAnvil.concatenate(recordingsDirectory, recordingId, outputPath);
+```
 
 ### After a crash
 
 ```ts
 const orphans = await VisionCameraAnvil.discoverOrphanedRecordings(recordingsDirectory);
 for (const orphan of orphans) {
-  // Continue it:
   const recorder = await VisionCameraAnvil.createRecorder(output, {
     ...config,
     recordingId: orphan.recordingId,
@@ -144,132 +222,193 @@ for (const orphan of orphans) {
   });
   await recorder.start();
 }
-// And upload whatever did not make it:
-const pending = await VisionCameraAnvil.retryPendingUploads(recordingsDirectory);
 ```
 
-See [recovery.md](./recovery.md) for what exactly is repaired and why it is safe.
+See [Recovery](./recovery.md) for what is repaired and why it is safe.
 
-## API
+### Resuming pending uploads
+
+```ts
+const pending = await VisionCameraAnvil.retryPendingUploads(recordingsDirectory);
+for (const item of pending) {
+  await upload(item.filePath);
+  await VisionCameraAnvil.markSegmentUploaded(recordingsDirectory, item.recordingId, item.filename);
+}
+```
+
+On iOS, upload each `init-NNNNN.mp4` before the segments that reference it; `retryPendingUploads` already returns files in that order.
+
+---
+
+## 🔐 Permissions
+
+This library declares no permissions. Your app declares them as Vision Camera's installation guide describes.
+
+### iOS — `Info.plist`
+
+```xml
+<key>NSCameraUsageDescription</key>
+<string>Records video</string>
+<key>NSMicrophoneUsageDescription</key>
+<string>Records sound with your video</string>
+```
+
+### Android — `AndroidManifest.xml`
+
+```xml
+<uses-permission android:name="android.permission.CAMERA" />
+<uses-permission android:name="android.permission.RECORD_AUDIO" />
+```
+
+Ask for the microphone permission before the first `start()` when `enableAudio` is on.
+
+---
+
+## 🧾 API
 
 ### `VisionCameraAnvil`
 
-| Method | |
-| --- | --- |
-| `createOutput(options)` | The camera output to pass to `<Camera outputs>`. |
-| `createRecorder(output, config)` | Returns a recorder in the `idle` state. |
-| `discoverOrphanedRecordings(outputDirectory)` | Repairs and lists recordings that were not stopped. |
-| `retryPendingUploads(outputDirectory)` | Lists files without an `.uploaded` marker, in the order a player needs them. |
-| `markSegmentUploaded(outputDirectory, recordingId, filename)` | Creates the marker. |
-| `concatenate(outputDirectory, recordingId, outputPath)` | Joins all segments into one `.mp4` without re-encoding. |
-| `deleteRecording(outputDirectory, recordingId)` | Deletes the recording folder. |
-| `getCameraPermissionStatus()` and friends | Same information as Vision Camera's permission API, kept for parity with audio-anvil. |
+| Method                                                        |                                                                              |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `createOutput(options)`                                       | The camera output to pass to `<Camera outputs>`                              |
+| `createRecorder(output, config)`                              | Returns a recorder in the `idle` state                                       |
+| `discoverOrphanedRecordings(outputDirectory)`                 | Repairs and lists recordings that were not stopped                           |
+| `retryPendingUploads(outputDirectory)`                        | Lists files without an `.uploaded` marker, in the order a player needs them  |
+| `markSegmentUploaded(outputDirectory, recordingId, filename)` | Creates the marker                                                           |
+| `concatenate(outputDirectory, recordingId, outputPath)`       | Joins all segments into one `.mp4` without re-encoding                       |
+| `deleteRecording(outputDirectory, recordingId)`               | Deletes the recording folder                                                 |
 
 ### `AnvilOutputOptions`
 
-| Field | Default | |
-| --- | --- | --- |
-| `targetWidth`, `targetHeight` | 1920, 1080 | Landscape size. iOS records what the camera delivers closest to it; Android scales to exactly this. |
-| `frameRate` | 30 | |
-| `videoBitRate` | 6000000 | |
-| `videoCodec` | `'h264'` | Or `'hevc'`. |
-| `enableAudio` | `true` | Anvil captures the microphone itself. |
-| `audioBitRate` | 128000 | AAC. |
+| Field                         | Default    |                                                                                         |
+| ----------------------------- | ---------- | --------------------------------------------------------------------------------------- |
+| `targetWidth`, `targetHeight` | 1920, 1080 | Landscape size. iOS records the closest the camera delivers; Android scales to exactly this |
+| `frameRate`                   | 30         |                                                                                         |
+| `videoBitRate`                | 6000000    |                                                                                         |
+| `videoCodec`                  | `'h264'`   | Or `'hevc'`                                                                             |
+| `enableAudio`                 | `true`     | Anvil captures the microphone itself                                                    |
+| `audioBitRate`                | 128000     | AAC                                                                                     |
 
 ### `RecorderConfig`
 
-| Field | |
-| --- | --- |
-| `outputDirectory` | Absolute path or `file://` URL holding all recording folders. |
-| `recordingId` | Folder name. One path component. |
-| `resume` | `true` to continue an unsealed recording. |
-| `segmentDurationMs` | A multiple of 1000 between 1000 and 60000. |
-| `onInterruption` | `'resume'` to continue when frames return, `'hold'` to wait for `resume()`. |
-| `storageWarningBytes` | Free-space threshold for the storage warning. `0` turns it off. |
+| Field                 |                                                                           |
+| --------------------- | ------------------------------------------------------------------------- |
+| `outputDirectory`     | Absolute path or `file://` URL holding all recording folders              |
+| `recordingId`         | Folder name. One path component                                           |
+| `resume`              | `true` to continue an unsealed recording                                  |
+| `segmentDurationMs`   | A multiple of 1000 between 1000 and 60000                                 |
+| `onInterruption`      | `'resume'` to continue when frames return, `'hold'` to wait for `resume()` |
+| `storageWarningBytes` | Free-space threshold for the storage warning. `0` turns it off            |
 
-### Recorder
+---
 
-Properties: `recordingId`, `folderPath`, `manifestPath`, `state`, `totalDurationMs`.
+## 📡 Events
 
-Methods: `start()`, `pause()`, `resume()`, `stop()`, `rotateSegment()`,
-`markSegmentUploaded(filename)`.
+| Listener                      | When                                                                              |
+| ----------------------------- | --------------------------------------------------------------------------------- |
+| `addSegmentCompletedListener` | A segment was closed; contains `filename`, `filePath`, `initFilename`, `index`, `durationMs` |
+| `addManifestUpdatedListener`  | `manifest.m3u8` was atomically rewritten; receives its file path                  |
+| `addInterruptionListener`     | Camera frames stopped (`began`) or returned (`ended`)                             |
+| `addStorageWarningListener`   | Free space below `storageWarningBytes`                                            |
+| `addErrorListener`            | Pipeline failure; data already on disk is safe                                    |
 
-Listeners: `addSegmentCompletedListener`, `addManifestUpdatedListener`,
-`addInterruptionListener`, `addStorageWarningListener`, `addErrorListener`. Each returns
-`{ remove() }`.
+`RecorderState`: `idle → recording ⇄ paused / interrupted → stopped`. Recorder methods: `start()`, `pause()`, `resume()`, `stop()`, `rotateSegment()`, `markSegmentUploaded(filename)`.
 
-States: `idle` → `recording` ⇄ `paused`, `recording` ⇄ `interrupted`, any → `stopped`.
+---
 
-Full descriptions are in the TypeScript doc comments under `src/`.
-
-## Platform notes
+## 🧱 Platform notes
 
 **iOS**
 
-- Segments are fragmented MP4 (`.m4s`) and need their initialization segment. Each
-  stretch of recording (after start, resume, an interruption or `rotateSegment()`) has
-  its own `init-NNNNN.mp4`.
-- Segment targets are whole seconds, as HLS asks. The encoder forces a key frame at
-  each boundary.
-- The microphone runs in a second capture session, the way Vision Camera's own
-  persistent recorder does it. Audio timestamps are converted to the camera's clock.
-- Front-camera video is recorded as the camera delivers it. Anvil cannot read the
-  mirror mode Vision Camera chose, because that field is internal.
-- The pod ships a privacy manifest for the disk-space API (reason `E174.1`).
+- Segments are fragmented MP4 and need their initialization segment. Each stretch of recording (after start, resume, an interruption or `rotateSegment()`) has its own `init-NNNNN.mp4`.
+- Segment targets are whole seconds, as HLS asks. The encoder forces a key frame at each boundary.
+- The microphone runs in a second capture session, as Vision Camera's own persistent recorder does. Audio timestamps are converted to the camera's clock.
+- Front-camera video is recorded as the camera delivers it; Vision Camera's chosen mirror mode is internal and cannot be read.
+- The pod ships a privacy manifest for the disk-space API.
 
 **Android**
 
 - Segments are MPEG-TS and each plays by itself.
-- Key frames come once per second, so a cut lands within a second of the target and
-  `rotateSegment()` takes up to a second.
-- CameraX chooses the camera resolution. StreamPack scales to `targetWidth` x
-  `targetHeight`. CameraX's own resolution setting for custom outputs is not public.
-- Front-camera video is mirrored, which is what CameraX's "front only" mirror mode does.
-- The orientation is fixed while the encoder runs. A change of
-  `outputOrientation` applies from the next `start()` or `resume()`.
-- Anvil uses StreamPack interfaces marked internal (`StreamerPipeline`, custom source,
-  custom endpoint). The StreamPack version is pinned for that reason.
+- Key frames come once per second, so a cut lands within a second of the target and `rotateSegment()` takes up to a second.
+- CameraX chooses the camera resolution; StreamPack scales to `targetWidth` x `targetHeight`.
+- Front-camera video is mirrored.
+- The orientation is fixed while the encoder runs; a change applies from the next `start()` or `resume()`.
+- Anvil uses StreamPack interfaces marked internal. The StreamPack version is pinned exactly for that reason.
 
-## For native library authors
+---
 
-The output is also the shared capture core for other libraries:
+## 🔌 For native library authors
 
-- iOS: cast the `CameraOutput` to `AnvilCaptureSource` and add an `AnvilSampleConsumer`.
-  You get every camera frame and microphone buffer on one clock.
-- Android: cast it to `AnvilCaptureProvider`, `awaitPipeline()`, and call
-  `createEncodingOutput(...)` for your own endpoint.
+The output is also a shared capture core:
+
+- iOS: cast the `CameraOutput` to `AnvilCaptureSource` and add an `AnvilSampleConsumer`. You get every camera frame and microphone buffer on one clock.
+- Android: cast it to `AnvilCaptureProvider`, `awaitPipeline()`, and call `createEncodingOutput(...)` for your own endpoint.
 
 `react-native-nitro-media-live-stream` is built this way.
 
-## Differences from audio-anvil
+---
 
-- No PCM or speaker-window listeners. On iOS a native consumer can get the microphone
-  buffers; there is no JS event for them.
-- No background recording and no foreground service: cameras stop in the background.
-- No route-change or permission-change events.
+## 🧩 Supported Platforms
 
-## Testing checklist
+| Platform             | Status                                                                  |
+| -------------------- | ----------------------------------------------------------------------- |
+| **iOS**              | ⚠️ Written, not yet device-tested                                       |
+| **Android**          | ⚠️ Written, not yet device-tested                                       |
+| **iOS Simulator**    | ❌ No camera                                                            |
+| **Android Emulator** | ⚠️ Virtual camera only; do not trust timing, orientation or sync there  |
 
-Nothing below has been verified on a device.
+---
 
-1. `yarn nitrogen`, then build iOS and Android. Expect compile errors to fix.
-2. Record 60 s with 6 s segments. Play `manifest.m3u8` in Safari / AVPlayer (iOS output)
-   and in ExoPlayer or hls.js (Android output). There must be no stutter at boundaries.
-3. **Kill test.** Kill the app mid-segment. Relaunch, call
-   `discoverOrphanedRecordings`. iOS: finished segments only. Android: also the segment
-   that was open, and it must play.
-4. **Clap test.** Record a clap, check audio against video in the output. Repeat after
-   the phone slept, after a call, and with AirPods connecting mid-recording.
-5. Resume an orphan. File numbers continue; the playlist has a discontinuity.
-6. Background the app while recording, wait, return. Expect `began`, then `ended`.
-7. Switch the camera while recording, on both platforms.
-8. `pause()` / `resume()` / `rotateSegment()` / `stop()` in quick succession.
-9. `concatenate()` a recording with a pause in it. Check orientation and sync.
-10. Android: check which resolution CameraX picks, and the orientation of the encoded
-    video for back and front cameras in portrait and landscape.
-11. Android: confirm the app's Kotlin version can consume StreamPack 3.2.1.
-12. Fill the disk until the storage warning fires.
+## ✅ Testing checklist
 
-## License
+1. `yarn nitrogen`, then build iOS and Android.
+2. Record 60 s with 6 s segments. Play `manifest.m3u8` in Safari / AVPlayer (iOS output) and ExoPlayer or hls.js (Android output). No stutter at boundaries.
+3. **Kill test.** Kill the app mid-segment, relaunch, call `discoverOrphanedRecordings`.
+4. **Clap test.** Check audio against video. Repeat after the phone slept and with AirPods connecting mid-recording.
+5. Resume an orphan: file numbers continue; the playlist has a discontinuity.
+6. Background the app while recording, wait, return: `began`, then `ended`.
+7. Switch the camera while recording.
+8. `concatenate()` a recording with a pause in it. Check orientation and sync.
+9. Android: check the resolution CameraX picks and the orientation for back and front cameras in portrait and landscape.
+10. Fill the disk until the storage warning fires.
 
-MIT
+---
+
+## 🔧 Building the library
+
+```sh
+yarn install
+yarn nitrogen        # generates nitrogen/generated from src/specs/*.nitro.ts
+yarn typecheck
+```
+
+`nitrogen/generated/` must be committed and shipped in the npm package.
+
+This library takes and returns Vision Camera's `CameraOutput` in its Nitro spec, the same way Vision Camera's own add-on packages (for example `react-native-vision-camera-barcode-scanner`) do. That needs four things to be in place:
+
+1. **`react-native-vision-camera` installed in the library root** (it is in `devDependencies` and `peerDependencies`). Nitrogen reads the type from `node_modules`; if it is missing you get `The TypeScript type "CameraOutput" resolved to any`.
+2. **Gradle**: `implementation project(":react-native-vision-camera")` in `android/build.gradle`.
+3. **CMake**: `find_package(react-native-vision-camera REQUIRED)` and link `react-native-vision-camera::VisionCamera` in `android/CMakeLists.txt`.
+4. **Podspec**: `s.dependency 'VisionCamera'`.
+
+The example app must depend on `react-native-vision-camera`, `react-native-nitro-image` and `react-native-nitro-modules` itself, so that autolinking creates those Gradle projects and pods.
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome!
+
+- [Development Workflow](CONTRIBUTING.md#development-workflow)
+- [Sending a Pull Request](CONTRIBUTING.md#sending-a-pull-request)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+
+---
+
+## 🪪 License
+
+MIT © [**Gautham Vijayan**](https://gauthamvijay.com)
+
+---
+
+Made with ❤️ and [**Nitro Modules**](https://nitro.margelo.com)

@@ -10,7 +10,7 @@
 #import "NitroVisionCameraAnvil-Swift-Cxx-Umbrella.hpp"
 #import <type_traits>
 
-#include "HybridNitroVisionCameraAnvilSpecSwift.hpp"
+#include "HybridVisionCameraAnvilFactorySpecSwift.hpp"
 
 @interface NitroVisionCameraAnvilAutolinking : NSObject
 @end
@@ -22,9 +22,9 @@
   using namespace margelo::nitro::nitrovisioncameraanvil;
 
   HybridObjectRegistry::registerHybridObjectConstructor(
-    "NitroVisionCameraAnvil",
+    "VisionCameraAnvilFactory",
     []() -> std::shared_ptr<HybridObject> {
-      std::shared_ptr<HybridNitroVisionCameraAnvilSpec> hybridObject = NitroVisionCameraAnvil::NitroVisionCameraAnvilAutolinking::createNitroVisionCameraAnvil();
+      std::shared_ptr<HybridVisionCameraAnvilFactorySpec> hybridObject = NitroVisionCameraAnvil::NitroVisionCameraAnvilAutolinking::createVisionCameraAnvilFactory();
       return hybridObject;
     }
   );

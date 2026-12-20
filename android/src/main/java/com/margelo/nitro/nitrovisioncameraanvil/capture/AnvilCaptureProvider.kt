@@ -1,9 +1,8 @@
-package com.margelo.nitro.visioncameraanvil.capture
+package com.margelo.nitro.nitrovisioncameraanvil.capture
 
 import io.github.thibaultbee.streampack.core.elements.encoders.AudioCodecConfig
 import io.github.thibaultbee.streampack.core.elements.encoders.VideoCodecConfig
 import io.github.thibaultbee.streampack.core.pipelines.StreamerPipeline
-import io.github.thibaultbee.streampack.core.utils.InternalStreamPackApi
 
 /**
  * What an Anvil camera output offers to other native libraries. Cast the `CameraOutput`
@@ -14,7 +13,6 @@ import io.github.thibaultbee.streampack.core.utils.InternalStreamPackApi
  * encoding output with `pipeline.createEncodingOutput(...)`. Anvil's recorder is one such
  * output; `react-native-nitro-media-live-stream` adds another for RTMP or SRT.
  */
-@OptIn(InternalStreamPackApi::class)
 interface AnvilCaptureProvider {
   /** Suspends until the pipeline is built. Throws when building it failed. */
   suspend fun awaitPipeline(): StreamerPipeline

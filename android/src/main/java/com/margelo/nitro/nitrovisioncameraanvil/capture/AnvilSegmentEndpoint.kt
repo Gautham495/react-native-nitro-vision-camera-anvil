@@ -1,10 +1,10 @@
-package com.margelo.nitro.visioncameraanvil.capture
+package com.margelo.nitro.nitrovisioncameraanvil.capture
 
 import android.content.Context
 import android.media.MediaFormat
 import android.os.SystemClock
 import android.system.Os
-import com.margelo.nitro.visioncameraanvil.AnvilPaths
+import com.margelo.nitro.nitrovisioncameraanvil.AnvilPaths
 import io.github.thibaultbee.streampack.core.configuration.mediadescriptor.MediaDescriptor
 import io.github.thibaultbee.streampack.core.configuration.mediadescriptor.createDefaultTsServiceInfo
 import io.github.thibaultbee.streampack.core.elements.data.Frame
@@ -17,7 +17,6 @@ import io.github.thibaultbee.streampack.core.elements.endpoints.composites.data.
 import io.github.thibaultbee.streampack.core.elements.endpoints.composites.muxers.IMuxerInternal
 import io.github.thibaultbee.streampack.core.elements.endpoints.composites.muxers.ts.TsMuxer
 import io.github.thibaultbee.streampack.core.pipelines.IDispatcherProvider
-import io.github.thibaultbee.streampack.core.utils.InternalStreamPackApi
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.channels.FileChannel
@@ -37,7 +36,6 @@ import kotlinx.coroutines.flow.asStateFlow
  *
  * The open segment is written under a `.part` name and renamed when it is closed.
  */
-@OptIn(InternalStreamPackApi::class)
 internal class AnvilSegmentEndpoint : IEndpointInternal {
   interface Listener {
     /** The encoder's output size, known from the first key frame. */
@@ -244,8 +242,7 @@ internal class AnvilSegmentEndpoint : IEndpointInternal {
 }
 
 /** Creates the endpoint and keeps a reference, so the recorder can reach it. */
-@OptIn(InternalStreamPackApi::class)
-internal class AnvilSegmentEndpointFactory : IEndpoint.Factory {
+internal class AnvilSegmentEndpointFactory : IEndpointInternal.Factory {
   val endpoint = AnvilSegmentEndpoint()
 
   override fun create(context: Context, dispatcherProvider: IDispatcherProvider): IEndpointInternal = endpoint

@@ -1,4 +1,4 @@
-package com.margelo.nitro.visioncameraanvil
+package com.margelo.nitro.nitrovisioncameraanvil
 
 import com.facebook.react.BaseReactPackage
 import com.facebook.react.bridge.NativeModule
@@ -16,7 +16,7 @@ class NitroVisionCameraAnvilPackage : BaseReactPackage() {
 
   companion object {
     init {
-      NitroVisionCameraAnvilOnLoad.initializeNative()
+      nitrovisioncameraanvilOnLoad.initializeNative()
     }
   }
 }

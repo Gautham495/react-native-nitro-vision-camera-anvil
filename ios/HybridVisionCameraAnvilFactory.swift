@@ -7,6 +7,11 @@ import VisionCamera
 final class HybridVisionCameraAnvilFactory: HybridVisionCameraAnvilFactorySpec {
   private static let queue = DispatchQueue(label: "com.margelo.nitro.visioncameraanvil.factory")
 
+  var defaultOutputDirectory: String {
+    let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+    return documents.appendingPathComponent("anvil-recordings", isDirectory: true).path
+  }
+
   func createOutput(options: AnvilOutputOptions) throws -> any HybridCameraOutputSpec {
     if let width = options.targetWidth, let height = options.targetHeight {
       guard width >= 16, height >= 16, width.isFinite, height.isFinite else {
