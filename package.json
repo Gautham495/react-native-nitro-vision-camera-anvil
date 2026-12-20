@@ -1,6 +1,6 @@
 {
   "name": "react-native-nitro-vision-camera-anvil",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Gapless HLS video recording with crash recovery and upload tracking for react-native-vision-camera. Video sibling of react-native-nitro-audio-anvil.",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
