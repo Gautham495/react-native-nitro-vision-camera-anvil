@@ -155,7 +155,13 @@ final class HybridVisionCameraAnvilRecorder: HybridVisionCameraAnvilRecorderSpec
       self.setState(.recording)
       self.ioQueue.async {
         do {
-          try FileManager.default.createDirectory(at: self.folder, withIntermediateDirectories: true)
+          try FileManager.default.createDirectory(
+            at: self.folder,
+            withIntermediateDirectories: true,
+            attributes: AnvilFileProtection.attributes)
+          // The folder may already exist (resume) with a stricter inherited class, and
+          // new files inherit from it. Fix the folder too.
+          AnvilFileProtection.apply(to: self.folder)
           if !self.manifestOnDisk {
             try self.manifest.write(to: self.manifestURL)
             self.manifestOnDisk = true
@@ -481,14 +487,14 @@ final class HybridVisionCameraAnvilRecorder: HybridVisionCameraAnvilRecorderSpec
     }
     run = nil
     source.removeConsumer(ending.writer)
-    // Flushing takes a moment. Ask iOS for time in case the app is leaving the foreground.
-    let task = UIApplication.shared.beginBackgroundTask(withName: "VisionCameraAnvil.flush", expirationHandler: nil)
+    // Flushing takes a moment, and the camera usually stops because the app is leaving
+    // the foreground. Hold a background-task assertion until the last segment and the
+    // manifest are on disk. It releases itself if iOS runs out of patience first.
+    let backgroundTime = AnvilBackgroundTime.begin("VisionCameraAnvil.flush")
     ending.writer.finish {
       self.ioQueue.async {
         completion(ending.lastSegment)
-        if task != .invalid {
-          UIApplication.shared.endBackgroundTask(task)
-        }
+        backgroundTime.end()
       }
     }
   }

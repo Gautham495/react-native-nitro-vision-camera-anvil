@@ -10241,6 +10241,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"react-native-nitro-cloud-uploader@npm:3.0.2":
+  version: 3.0.2
+  resolution: "react-native-nitro-cloud-uploader@npm:3.0.2"
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+    react-native-nitro-modules: "*"
+  checksum: 10c0/a2333d6ce865103fa500c4f55c7dd6f428f3076717a57f908fcffcc89f834a577a87da30946b388b3134865d09a3f1c02c8ff3ae293d837cc1bccbd82834f690
+  languageName: node
+  linkType: hard
+
 "react-native-nitro-image@npm:0.15.2":
   version: 0.15.2
   resolution: "react-native-nitro-image@npm:0.15.2"
@@ -10288,6 +10299,7 @@ __metadata:
     react-native: "npm:0.86.2"
     react-native-builder-bob: "npm:^0.43.2"
     react-native-monorepo-config: "npm:^0.4.0"
+    react-native-nitro-cloud-uploader: "npm:3.0.2"
     react-native-nitro-image: "npm:0.15.2"
     react-native-nitro-modules: "npm:^0.37.1"
     react-native-vision-camera: "npm:5.2.5"

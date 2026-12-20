@@ -9,11 +9,17 @@ import {
   type VisionCameraAnvilRecorder,
 } from 'react-native-nitro-vision-camera-anvil';
 import { recorderService } from './recorderService';
+import {
+  attachHlsSync,
+  drainPendingUploads,
+  type HlsSyncEvent,
+} from './hlsSyncAgent';
 
 /**
  * 1. Ask for camera and microphone permission.
  * 2. On launch, list recordings a previous run did not stop.
  * 3. Record through the Anvil output: one continuous encode, cut into HLS segments.
+ * 4. Upload each file as it lands, and whatever a previous run did not get to.
  */
 export default function App() {
   const device = useCameraDevice('back');
@@ -22,10 +28,21 @@ export default function App() {
   const [hasPermission, setHasPermission] = useState(false);
   const [state, setState] = useState<RecorderState>('idle');
   const [segmentCount, setSegmentCount] = useState(0);
+  const [uploadedCount, setUploadedCount] = useState(0);
   const [orphans, setOrphans] = useState<RecoveredRecording[]>([]);
   const [message, setMessage] = useState('');
   const recorderRef = useRef<VisionCameraAnvilRecorder | null>(null);
   const subscriptionsRef = useRef<VisionCameraAnvilListenerSubscription[]>([]);
+  const detachSyncRef = useRef<(() => void) | null>(null);
+
+  function onSync(event: HlsSyncEvent) {
+    if (event.error != null) {
+      setMessage(`Upload failed for ${event.filename}: ${event.error}`);
+      return;
+    }
+    if (event.kind === 'segment') setUploadedCount((count) => count + 1);
+    console.log('[uploaded]', event.kind, event.filename, event.url);
+  }
 
   useEffect(() => {
     (async () => {
@@ -37,6 +54,8 @@ export default function App() {
           recorderService.outputDir()
         )
       );
+      // Upload whatever a previous run wrote but did not get to send.
+      await drainPendingUploads(onSync);
     })().catch((error) => setMessage(String(error)));
     return () => {
       subscriptionsRef.current.forEach((subscription) => subscription.remove());
@@ -47,17 +66,12 @@ export default function App() {
 
   function attach(recorder: VisionCameraAnvilRecorder) {
     recorderRef.current = recorder;
+    // Uploads every segment, initialization segment and manifest update as it lands.
+    detachSyncRef.current = attachHlsSync(recorder, onSync);
     subscriptionsRef.current = [
       recorder.addSegmentCompletedListener((segment) => {
         setSegmentCount((count) => count + 1);
-        // Upload segment.initFilename once (iOS), then segment.filePath, then:
-        // recorder.markSegmentUploaded(segment.filename)
         console.log('[segment]', segment.filename, segment.durationMs);
-      }),
-      recorder.addManifestUpdatedListener((manifestPath) => {
-        // Upload the manifest here, then:
-        // recorder.markSegmentUploaded('manifest.m3u8')
-        console.log('[manifest]', manifestPath);
       }),
       recorder.addInterruptionListener((event) => {
         setState(recorder.state);
@@ -89,6 +103,7 @@ export default function App() {
       const recorder = await recorderService.createRecorder(videoOutput);
       attach(recorder);
       setSegmentCount(0);
+      setUploadedCount(0);
       await recorder.start();
     });
 
@@ -111,6 +126,10 @@ export default function App() {
       const segments = await recorder.stop();
       subscriptionsRef.current.forEach((subscription) => subscription.remove());
       subscriptionsRef.current = [];
+      // Stops listening, but the uploads already queued (the last segment and the
+      // sealed manifest) still finish.
+      detachSyncRef.current?.();
+      detachSyncRef.current = null;
       recorderRef.current = null;
       setMessage(`Saved ${segments.length} segments`);
     });
@@ -134,7 +153,7 @@ export default function App() {
       />
       <View style={styles.panel}>
         <Text>
-          State: {state} | Segments: {segmentCount}
+          State: {state} | Segments: {segmentCount} | Uploaded: {uploadedCount}
         </Text>
         {message !== '' && <Text>{message}</Text>}
         <View style={styles.row}>

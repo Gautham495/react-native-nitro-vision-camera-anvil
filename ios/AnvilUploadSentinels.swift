@@ -30,6 +30,7 @@ enum AnvilUploadSentinels {
     }
     fsync(fd)
     close(fd)
+    AnvilFileProtection.apply(to: sentinel)
     AnvilFileIO.syncDirectory(folder)
   }
 

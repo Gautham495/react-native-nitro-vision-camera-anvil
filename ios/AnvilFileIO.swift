@@ -10,6 +10,8 @@ enum AnvilFileIO {
     let tmp = url.deletingLastPathComponent().appendingPathComponent(url.lastPathComponent + ".tmp")
     let fd = open(tmp.path, O_WRONLY | O_CREAT | O_TRUNC, 0o644)
     guard fd >= 0 else { throw posixError("open \(tmp.lastPathComponent)") }
+    // Set on the temp file: the protection class stays with the file through the rename.
+    AnvilFileProtection.apply(to: tmp)
     do {
       try data.withUnsafeBytes { (buffer: UnsafeRawBufferPointer) in
         var offset = 0

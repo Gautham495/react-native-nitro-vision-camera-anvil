@@ -40,7 +40,7 @@
 > **What this library does NOT do** (by design):
 >
 > - **No background recording.** iOS and Android stop camera capture when the app leaves the foreground. The recorder becomes `interrupted` and continues when frames return.
-> - **No upload transport.** Anvil emits `addSegmentCompletedListener` and `addManifestUpdatedListener` with file paths; you write the HTTP layer. Anvil owns the disk; JS owns the network.
+> - **No upload transport.** Anvil emits `addSegmentCompletedListener` and `addManifestUpdatedListener` with file paths; you write the HTTP layer. The example's [`hlsSyncAgent.ts`](./example/src/hlsSyncAgent.ts) and [`uploaderBridge.ts`](./example/src/uploaderBridge.ts) are a working reference (see [Record → Upload, live](#-record--upload-live)). Anvil owns the disk; JS owns the network.
 > - **No playback.** Any HLS player works.
 > - **No RTMP or SRT.** That is [react-native-nitro-media-live-stream](https://github.com/Gautham495/react-native-nitro-media-live-stream), which attaches a publisher to the same output.
 > - **No PCM or speaker-window events.** Use audio-anvil for audio-only work.
@@ -262,6 +262,47 @@ On iOS, upload each `init-NNNNN.mp4` before the segments that reference it; `ret
 
 ---
 
+## ☁️ Record → Upload, live
+
+Because the folder is real HLS, uploading it file by file to an object store (R2, S3) gives you a stream that plays while it is still being recorded. The example does this with two small files:
+
+- [`uploaderBridge.ts`](./example/src/uploaderBridge.ts) asks a backend for a presigned PUT URL and sends the file with [react-native-nitro-cloud-uploader](https://github.com/Gautham495/react-native-nitro-cloud-uploader).
+- [`hlsSyncAgent.ts`](./example/src/hlsSyncAgent.ts) listens to the recorder and uploads in the order a player needs.
+
+```ts
+import { attachHlsSync, drainPendingUploads } from './hlsSyncAgent';
+
+// On launch: send whatever a previous run wrote but did not upload.
+await drainPendingUploads(onSyncEvent);
+
+// While recording:
+const detach = attachHlsSync(recorder, onSyncEvent);
+await recorder.start();
+// ...
+await recorder.stop();
+detach(); // stops listening; uploads already queued still finish
+```
+
+What the agent takes care of:
+
+- **Order.** On iOS each stretch of recording has an initialization segment (`init-NNNNN.mp4`). It is uploaded once, before the first segment that names it in `segment.initFilename`. The manifest update follows its segment.
+- **Sentinels.** Each successful upload calls `markSegmentUploaded`, so `retryPendingUploads` skips it next launch. A failed upload writes nothing and is retried then.
+- **The end of the recording.** `stop()` emits the last segment and the sealed manifest (`#EXT-X-ENDLIST`) just before it resolves. Detaching keeps those queued uploads, otherwise the copy in the bucket would look like a live stream that never ends.
+
+**Content types.** Upload and serve each file with the right type, and have your backend sign the same value into the presigned URL (S3 and R2 answer 403 `SignatureDoesNotMatch` otherwise):
+
+| File                            | Content-Type                    |
+| ------------------------------- | ------------------------------- |
+| `manifest.m3u8`                 | `application/vnd.apple.mpegurl` |
+| `init-NNNNN.mp4`, `*.m4s` (iOS) | `video/mp4`                     |
+| `*.ts` (Android)                | `video/mp2t`                    |
+
+**Uploads after the app leaves the foreground.** The camera stops when the app is backgrounded, and that is exactly when the last, large segments still have to go up. The cloud uploader sends them through a background `URLSession` on iOS, which keeps going after the app is suspended. It needs one hook in your `AppDelegate`; see the uploader's README.
+
+**iOS data protection.** Anvil creates the recording folder and every file in it with `NSFileProtectionCompleteUntilFirstUserAuthentication`. Under the stricter default classes that the Data Protection capability gives an app, a closed file cannot be opened while the phone is locked, and uploads would only work while it is unlocked. You do not need to configure anything.
+
+---
+
 ## 🔐 Permissions
 
 This library declares no permissions. Your app declares them as Vision Camera's installation guide describes.
@@ -349,6 +390,7 @@ Ask for the microphone permission before the first `start()` when `enableAudio` 
 - Audio settings are checked against the encoder before use. If the encoder rejects them, the recording continues video-only and a line is logged to the Xcode console.
 - Front-camera video is recorded as the camera delivers it; Vision Camera's chosen mirror mode is internal and cannot be read.
 - The pod ships a privacy manifest for the disk-space API.
+- When the camera stops because the app is leaving the foreground, the encoder's flush and the manifest rewrite run under a background-task assertion, so iOS does not suspend the app halfway through.
 
 **Android**
 
